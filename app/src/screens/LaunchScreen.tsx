@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { AdAccountConnect } from "../features/launch-connector/AdAccountConnect";
-import { LaunchPanel } from "../features/launch-connector/LaunchPanel";
-import { PlatformBadge } from "../features/launch-connector/PlatformBadge";
+import { AdAccountConnect } from "../features/account/AdAccountConnect";
+import { LaunchPanel } from "../features/account/LaunchPanel";
+import { PlatformBadge } from "../features/account/PlatformBadge";
 import { verifyAdAccount } from "../mock/data";
 import type { CampaignStatus } from "../types";
 
@@ -10,7 +10,7 @@ export function LaunchScreen() {
   const [status, setStatus] = useState<CampaignStatus>("draft");
   return (
     <>
-      <h1>1. Launch connector (Meta)</h1>
+      <h1>1. Account</h1>
       <div className="inline">{(["meta", "google", "tiktok", "amazon"] as const).map((p) => <PlatformBadge key={p} platform={p} />)}</div>
       <AdAccountConnect imprint="Flatiron Books" verify={verifyAdAccount} onConnected={setConnected} />
       {connected && <p className="muted">Connected account: {connected}</p>}

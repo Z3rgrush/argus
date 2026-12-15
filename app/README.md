@@ -12,7 +12,7 @@ npm run build
 
 | Sprint order | Component | Folder | What is in it |
 |---|---|---|---|
-| 1 | Launch connectors (Meta only) | `src/features/launch-connector` | `AdAccountConnect`, `LaunchPanel`, `LaunchStatusTimeline`, `PlatformBadge` |
+| 1 | Account (Meta only) | `src/features/account` | `AdAccountConnect`, `LaunchPanel`, `LaunchStatusTimeline`, `PlatformBadge` |
 | 2 | Title selection | `src/features/title-selection` | `IsbnSearch` (checks ISBNs), `TitleCard`, `ManualTitleForm` |
 | 3 | Campaign creation | `src/features/campaign-creation` | `CampaignCreateForm`, `CampaignBrief`, `AssetUploader` |
 | 4 | Planner | `src/features/planner` | `PlanReview`, `PlanOverview`, `BudgetSplitEditor`, `AdSetEditor`, `ReasoningPanel`, `PlanApproveBar` |

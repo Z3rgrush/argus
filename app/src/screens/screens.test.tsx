@@ -24,7 +24,7 @@ describe("planner", () => {
   });
 });
 
-describe("launch connector", () => {
+describe("account", () => {
   it("reports an account that has not been shared", async () => {
     const u = userEvent.setup();
     render(<LaunchScreen />);

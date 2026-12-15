@@ -5,9 +5,9 @@ import { PlannerScreen } from "./screens/PlannerScreen";
 import { ReportingScreen } from "./screens/ReportingScreen";
 import { TitleScreen } from "./screens/TitleScreen";
 
-/** Innovation sprint build order from the component sheet: 1 Launch connector, 2 Title selection, 3 Campaign creation, 4 Planner, 5 Reporting. */
+/** Innovation sprint build order from the component sheet: 1 Account, 2 Title selection, 3 Campaign creation, 4 Planner, 5 Reporting. */
 const SCREENS = [
-  { id: "launch", label: "1. Launch connector", view: LaunchScreen },
+  { id: "launch", label: "1. Account", view: LaunchScreen },
   { id: "title", label: "2. Title selection", view: TitleScreen },
   { id: "campaign", label: "3. Campaign creation", view: CampaignScreen },
   { id: "planner", label: "4. Planner", view: PlannerScreen },
