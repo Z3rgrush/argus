@@ -25,19 +25,18 @@ describe("planner", () => {
 });
 
 describe("account", () => {
-  it("reports an account that has not been shared", async () => {
+  it("shows the pre-loaded accounts and lets you pick one", async () => {
     const u = userEvent.setup();
     render(<LaunchScreen />);
-    await u.type(screen.getByLabelText("Meta ad account ID"), "act_1234567000");
-    await u.click(screen.getByRole("button", { name: "Check connection" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("not been shared");
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+    expect(screen.getByText("Approve the plan first.")).toBeInTheDocument();
+    await u.click(screen.getByLabelText(/Account B/));
+    expect(screen.getByLabelText(/Account B/)).toBeChecked();
   });
-  it("lets you launch once connected and approved", async () => {
+  it("lets you launch once an account is chosen and the plan is approved", async () => {
     const u = userEvent.setup();
     render(<LaunchScreen />);
-    await u.type(screen.getByLabelText("Meta ad account ID"), "act_1234567890");
-    await u.click(screen.getByRole("button", { name: "Check connection" }));
-    await screen.findByText(/Connected\. ARGUS/);
+    await u.click(screen.getByLabelText(/Account A/));
     await u.click(screen.getByRole("button", { name: "Pretend the plan is approved" }));
     await u.click(screen.getByRole("button", { name: "Launch" }));
     await u.click(screen.getByRole("button", { name: "Yes, launch" }));

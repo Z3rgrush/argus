@@ -9,7 +9,7 @@ export function TitleScreen() {
   const [picked, setPicked] = useState<TitleInfo | null>(null);
   return (
     <>
-      <h1>2. Title selection</h1>
+      <h1>1. Title selection</h1>
       {picked ? (
         <div className="card stack">
           <h3>Selected title</h3>

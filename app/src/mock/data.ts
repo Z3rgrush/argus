@@ -1,6 +1,6 @@
 import { withCheckDigit } from "../lib/isbn";
 import { normalizeIsbn } from "../lib/isbn";
-import type { AdAccountCheck, LineItem, Plan, TitleInfo } from "../types";
+import type { LineItem, Plan, TitleInfo } from "../types";
 
 /** Everything here is sample data. Titles are invented and carry fake ISBNs. */
 export const SAMPLE_TITLES: TitleInfo[] = [
@@ -20,16 +20,6 @@ export async function searchTitles(query: string): Promise<TitleInfo[]> {
   return SAMPLE_TITLES.filter(
     (t) => t.title.toLowerCase().includes(q) || t.author.toLowerCase().includes(q) || (digits.length >= 4 && t.isbn.startsWith(digits)),
   );
-}
-
-/** Stand-in for Meta's account check. IDs ending 000 are "not shared", ending 999 are "access removed". */
-export async function verifyAdAccount(id: string): Promise<AdAccountCheck> {
-  await new Promise((r) => setTimeout(r, 400));
-  const clean = id.trim();
-  if (!/^act_\d{6,20}$/.test(clean)) return { state: "invalid", message: "That doesn’t look like a Meta ad account ID. It starts with act_ followed by numbers." };
-  if (clean.endsWith("000")) return { state: "not_shared", message: "This account has not been shared with the Macmillan Business Manager yet." };
-  if (clean.endsWith("999")) return { state: "access_removed", message: "Access to this account was removed. Ask your Meta admin to share it again." };
-  return { state: "connected", message: "Connected. ARGUS can create campaigns in this account." };
 }
 
 export const SEASONS = [

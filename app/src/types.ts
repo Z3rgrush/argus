@@ -17,12 +17,6 @@ export interface TitleInfo {
   source: "feed" | "sample" | "manual";
 }
 
-export type AdAccountState = "connected" | "not_shared" | "access_removed" | "invalid";
-export interface AdAccountCheck {
-  state: AdAccountState;
-  message: string;
-}
-
 export type AssetKind = "image" | "video" | "brief";
 export interface AssetMeta {
   id: string;
@@ -90,4 +84,10 @@ export interface LineItem {
   campaignId: string;
   campaignTitle: string;
   isbn: string;
+}
+
+export interface AdAccount {
+  /** The Meta ad account ID, e.g. act_1234567890. */
+  id: string;
+  name: string;
 }
