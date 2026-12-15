@@ -12,7 +12,7 @@ export function LaunchScreen() {
     <>
       <h1>1. Account</h1>
       <div className="inline">{(["meta", "google", "tiktok", "amazon"] as const).map((p) => <PlatformBadge key={p} platform={p} />)}</div>
-      <AdAccountConnect imprint="Flatiron Books" verify={verifyAdAccount} onConnected={setConnected} />
+      <AdAccountConnect verify={verifyAdAccount} onConnected={setConnected} />
       {connected && <p className="muted">Connected account: {connected}</p>}
       <div className="actions">
         <button className="Button-uic Button-uic--outlined" onClick={() => setStatus("approved")}>Pretend the plan is approved</button>

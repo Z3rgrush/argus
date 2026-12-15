@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { AdAccountCheck } from "../../types";
 
 interface Props {
-  imprint: string;
   /** Checks the ID with the platform. Swap for the real Meta call later. */
   verify: (id: string) => Promise<AdAccountCheck>;
   onConnected?: (id: string) => void;
@@ -16,7 +15,7 @@ const STEPS = [
 ];
 
 /** Connect one imprint's Meta ad account to the central Macmillan Business Manager. */
-export function AdAccountConnect({ imprint, verify, onConnected }: Props) {
+export function AdAccountConnect({ verify, onConnected }: Props) {
   const [id, setId] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AdAccountCheck | null>(null);
@@ -36,7 +35,7 @@ export function AdAccountConnect({ imprint, verify, onConnected }: Props) {
 
   return (
     <section className="card stack" aria-label="Connect an ad account">
-      <h3>Connect {imprint}’s Meta ad account</h3>
+      <h3>Connect your ad account</h3>
       <ol className="steps">
         {STEPS.map((s) => (
           <li key={s}>{s}</li>
