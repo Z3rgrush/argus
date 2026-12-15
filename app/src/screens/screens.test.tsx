@@ -45,7 +45,7 @@ describe("launch connector", () => {
   });
 });
 
-describe("title intake", () => {
+describe("title selection", () => {
   it("finds a title and shows its details", async () => {
     const u = userEvent.setup();
     render(<TitleScreen />);

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { AssetMeta, GoalType, NewCampaignInput, TitleInfo } from "../../types";
 import { dollarsToCents, money } from "../../lib/format";
-import { IsbnSearch } from "../title-intake/IsbnSearch";
-import { TitleCard } from "../title-intake/TitleCard";
+import { IsbnSearch } from "../title-selection/IsbnSearch";
+import { TitleCard } from "../title-selection/TitleCard";
 import { searchTitles } from "../../mock/data";
 import { AssetUploader } from "./AssetUploader";
 import { CampaignBrief } from "./CampaignBrief";

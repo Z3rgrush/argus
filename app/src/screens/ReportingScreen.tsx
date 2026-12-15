@@ -13,7 +13,7 @@ export function ReportingScreen() {
   return (
     <>
       <div className="page-head">
-        <div><h1>4. Reporting</h1></div>
+        <div><h1>5. Reporting</h1></div>
         <ExportButtons rows={rows} />
       </div>
       <p className="InfoBar-uic InfoBar-uic--plain"><strong>Sample data.</strong> No real ads are running.</p>

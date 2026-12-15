@@ -13,10 +13,10 @@ npm run build
 | Sprint order | Component | Folder | What is in it |
 |---|---|---|---|
 | 1 | Launch connectors (Meta only) | `src/features/launch-connector` | `AdAccountConnect`, `LaunchPanel`, `LaunchStatusTimeline`, `PlatformBadge` |
-| 2 | Title intake | `src/features/title-intake` | `IsbnSearch` (checks ISBNs), `TitleCard`, `ManualTitleForm` |
-| 2A | Campaign creation | `src/features/campaign-creation` | `CampaignCreateForm`, `CampaignBrief`, `AssetUploader` |
-| 3 | Planner | `src/features/planner` | `PlanReview`, `PlanOverview`, `BudgetSplitEditor`, `AdSetEditor`, `ReasoningPanel`, `PlanApproveBar` |
-| 4 | Reporting | `src/features/reporting` | `ReportingTable` (drill-down), `ReportFilters`, `ReportTotals`, `ExportButtons` (CSV and 3-tab Excel) |
+| 2 | Title selection | `src/features/title-selection` | `IsbnSearch` (checks ISBNs), `TitleCard`, `ManualTitleForm` |
+| 3 | Campaign creation | `src/features/campaign-creation` | `CampaignCreateForm`, `CampaignBrief`, `AssetUploader` |
+| 4 | Planner | `src/features/planner` | `PlanReview`, `PlanOverview`, `BudgetSplitEditor`, `AdSetEditor`, `ReasoningPanel`, `PlanApproveBar` |
+| 5 | Reporting | `src/features/reporting` | `ReportingTable` (drill-down), `ReportFilters`, `ReportTotals`, `ExportButtons` (CSV and 3-tab Excel) |
 
 Each component takes its data and its actions as props, so a real backend can be plugged in without changing the component. The places to swap are marked in the props: `search` (title feed), `verify` (Meta account check) and the `onApproved` / `onLaunch` / `onSubmit` callbacks.
 

@@ -5,13 +5,13 @@ import { PlannerScreen } from "./screens/PlannerScreen";
 import { ReportingScreen } from "./screens/ReportingScreen";
 import { TitleScreen } from "./screens/TitleScreen";
 
-/** Innovation sprint build order from the component sheet: 1 Launch connector, 2 Title intake (+ 2A Campaign creation), 3 Planner, 4 Reporting. */
+/** Innovation sprint build order from the component sheet: 1 Launch connector, 2 Title selection, 3 Campaign creation, 4 Planner, 5 Reporting. */
 const SCREENS = [
   { id: "launch", label: "1. Launch connector", view: LaunchScreen },
-  { id: "title", label: "2. Title intake", view: TitleScreen },
-  { id: "campaign", label: "2A. Campaign creation", view: CampaignScreen },
-  { id: "planner", label: "3. Planner", view: PlannerScreen },
-  { id: "reporting", label: "4. Reporting", view: ReportingScreen },
+  { id: "title", label: "2. Title selection", view: TitleScreen },
+  { id: "campaign", label: "3. Campaign creation", view: CampaignScreen },
+  { id: "planner", label: "4. Planner", view: PlannerScreen },
+  { id: "reporting", label: "5. Reporting", view: ReportingScreen },
 ] as const;
 
 const fromHash = () => SCREENS.find((s) => s.id === window.location.hash.slice(1)) ?? SCREENS[0];

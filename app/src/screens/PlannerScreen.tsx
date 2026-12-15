@@ -4,7 +4,7 @@ import { SAMPLE_PLAN } from "../mock/data";
 export function PlannerScreen() {
   return (
     <>
-      <h1>3. Planner</h1>
+      <h1>4. Planner</h1>
       <PlanReview initial={SAMPLE_PLAN} />
     </>
   );

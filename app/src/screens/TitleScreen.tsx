@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { IsbnSearch } from "../features/title-intake/IsbnSearch";
-import { ManualTitleForm } from "../features/title-intake/ManualTitleForm";
-import { TitleCard } from "../features/title-intake/TitleCard";
+import { IsbnSearch } from "../features/title-selection/IsbnSearch";
+import { ManualTitleForm } from "../features/title-selection/ManualTitleForm";
+import { TitleCard } from "../features/title-selection/TitleCard";
 import { searchTitles } from "../mock/data";
 import type { TitleInfo } from "../types";
 
@@ -9,7 +9,7 @@ export function TitleScreen() {
   const [picked, setPicked] = useState<TitleInfo | null>(null);
   return (
     <>
-      <h1>2. Title intake</h1>
+      <h1>2. Title selection</h1>
       {picked ? (
         <div className="card stack">
           <h3>Selected title</h3>
