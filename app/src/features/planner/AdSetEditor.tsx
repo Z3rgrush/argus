@@ -1,20 +1,37 @@
+import { useState } from "react";
 import type { AdSet } from "../../types";
-import { money, PLATFORM_NAMES } from "../../lib/format";
+import { dollarsToCents, PLATFORM_NAMES } from "../../lib/format";
 import { HEADLINE_MAX, PRIMARY_TEXT_MAX } from "./planRules";
 
 interface Props {
   adSet: AdSet;
   onChange: (next: AdSet) => void;
+  onDelete: () => void;
 }
 
 const Counter = ({ n, max }: { n: number; max: number }) => <small className={n > max ? "error" : "muted"}>{n}/{max}</small>;
 
-/** One ad set: its audience and the ad copy, editable, with the length limits shown. */
-export function AdSetEditor({ adSet, onChange }: Props) {
+/** One ad set. Its name, audience, budget and ad copy are all editable, and it can be deleted. */
+export function AdSetEditor({ adSet, onChange, onDelete }: Props) {
   const c = adSet.creative;
+  const [budget, setBudget] = useState(String(adSet.budgetCents / 100));
+  const editBudget = (text: string) => {
+    setBudget(text);
+    const cents = dollarsToCents(text);
+    if (cents !== null) onChange({ ...adSet, budgetCents: cents });
+  };
   return (
-    <article className="card stack adset" aria-label={adSet.name}>
-      <div className="inline"><h4>{adSet.name}</h4><span className="Chip-uic">{PLATFORM_NAMES[adSet.platform]}</span><span className="muted">{money(adSet.budgetCents)}</span></div>
+    <article className="card stack adset" aria-label={adSet.name || "New ad set"}>
+      <div className="inline">
+        <span className="Chip-uic">{PLATFORM_NAMES[adSet.platform]}</span>
+        <button type="button" className="Button-uic Button-uic--outlined" onClick={onDelete} aria-label={`Delete ${adSet.name || "ad set"}`}>Delete</button>
+      </div>
+      <label className="field"><span>Ad set name</span>
+        <input value={adSet.name} onChange={(e) => onChange({ ...adSet, name: e.target.value })} aria-invalid={adSet.name.trim() === ""} />
+      </label>
+      <label className="field"><span>Budget (USD)</span>
+        <input inputMode="decimal" value={budget} onChange={(e) => editBudget(e.target.value)} aria-label={`${adSet.name || "Ad set"} budget`} />
+      </label>
       <p className="muted small">Why: {adSet.reason}</p>
       <label className="field"><span>Audience</span><input value={adSet.audience} onChange={(e) => onChange({ ...adSet, audience: e.target.value })} /></label>
       <label className="field"><span>Headline <Counter n={c.headline.length} max={HEADLINE_MAX} /></span>

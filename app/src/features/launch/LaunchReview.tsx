@@ -31,7 +31,7 @@ export function LaunchReview({ plan, account, startDate, status, onApproveAndLau
           </p>
         ) : (
           <>
-            <p className="muted">Spend is capped at the approved budget plus 5%. You can launch at any time; it goes live on {shortDate(startDate)}.</p>
+            <p className="muted">Spend stays within 2% of the approved budget, above or below. You can launch at any time; it goes live on {shortDate(startDate)}.</p>
             {problems.length > 0 && <ul className="error" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
             {!confirming ? (
               <div className="actions"><button className="Button-uic" disabled={problems.length > 0} onClick={() => setConfirming(true)}>Approve and launch</button></div>

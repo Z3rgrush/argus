@@ -1,5 +1,6 @@
 import type { AdAccount, Plan } from "../../types";
 import { money, PLATFORM_NAMES, shortDate } from "../../lib/format";
+import { spendRange } from "../planner/planRules";
 
 interface Props {
   plan: Plan;
@@ -15,7 +16,7 @@ export function PlanSummary({ plan, account, startDate }: Props) {
         <h3>Summary</h3>
         <dl className="summary">
           <div><dt>Total budget</dt><dd>{money(plan.totalCents)}</dd></div>
-          <div><dt>Spend cap</dt><dd>{money(Math.round(plan.totalCents * 1.05))}</dd></div>
+          <div><dt>Spend range (±2%)</dt><dd>{money(spendRange(plan.totalCents).low)} to {money(spendRange(plan.totalCents).high)}</dd></div>
           <div><dt>Goes live</dt><dd>{shortDate(startDate)}</dd></div>
           <div><dt>Ad account</dt><dd>{account ? `${account.name} (${account.id})` : "None chosen"}</dd></div>
         </dl>

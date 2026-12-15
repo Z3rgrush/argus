@@ -22,6 +22,27 @@ describe("planner", () => {
   });
 });
 
+describe("planner ad sets", () => {
+  it("lets you rename, re-budget, add and delete ad sets, and checks they add up", async () => {
+    const u = userEvent.setup();
+    render(<FlowProvider><PlannerScreen /></FlowProvider>);
+    const name = screen.getAllByLabelText("Ad set name")[0];
+    await u.clear(name);
+    await u.type(name, "Book clubs");
+    const budget = screen.getByLabelText("Book clubs budget");
+    await u.clear(budget);
+    await u.type(budget, "3500");
+    expect(screen.getByRole("alert")).toHaveTextContent("meta ad set budgets add up to $6,500");
+    await u.click(screen.getByRole("button", { name: "Add an ad set" }));
+    expect(screen.getAllByLabelText("Ad set name")).toHaveLength(3);
+    await u.click(screen.getByRole("button", { name: "Delete New ad set" }));
+    expect(screen.getAllByLabelText("Ad set name")).toHaveLength(2);
+    await u.clear(budget);
+    await u.type(budget, "4000");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
 describe("account", () => {
   it("shows the pre-loaded accounts and lets you pick one", async () => {
     const u = userEvent.setup();
