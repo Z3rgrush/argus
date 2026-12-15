@@ -11,7 +11,6 @@ export function LaunchScreen() {
   return (
     <>
       <h1>1. Launch connector (Meta)</h1>
-      <p className="muted">Meta only for this sprint. Try an ID ending in 000 (not shared), 999 (access removed), or anything else like act_1234567890.</p>
       <div className="inline">{(["meta", "google", "tiktok", "amazon"] as const).map((p) => <PlatformBadge key={p} platform={p} />)}</div>
       <AdAccountConnect imprint="Henry Holt" verify={verifyAdAccount} onConnected={setConnected} />
       {connected && <p className="muted">Connected account: {connected}</p>}

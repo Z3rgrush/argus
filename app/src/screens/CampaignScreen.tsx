@@ -9,7 +9,6 @@ export function CampaignScreen() {
   return (
     <>
       <h1>2A. Campaign creation</h1>
-      <p className="muted">Name the campaign, pick the title, describe it or upload a brief, add images and video. One title per campaign for now.</p>
       {made ? (
         <div className="card stack" role="status">
           <h3>Ready for the planner</h3>

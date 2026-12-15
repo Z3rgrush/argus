@@ -10,7 +10,6 @@ export function TitleScreen() {
   return (
     <>
       <h1>2. Title intake</h1>
-      <p className="muted">Enter an ISBN and ARGUS looks up the basics: ISBN, title, author, imprint, genre and publication date. Try “Lighthouse”, “Priya” or the start of an ISBN.</p>
       {picked ? (
         <div className="card stack">
           <h3>Selected title</h3>
