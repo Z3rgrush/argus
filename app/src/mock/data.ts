@@ -22,11 +22,6 @@ export async function searchTitles(query: string): Promise<TitleInfo[]> {
   );
 }
 
-export const SEASONS = [
-  { id: "spring-27", name: "Spring 2027" },
-  { id: "summer-27", name: "Summer 2027" },
-];
-
 const lh = SAMPLE_TITLES[0];
 export const SAMPLE_PLAN: Plan = {
   source: "rules",

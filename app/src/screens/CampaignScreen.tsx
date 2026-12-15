@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { CampaignCreateForm } from "../features/campaign-creation/CampaignCreateForm";
-import { SEASONS } from "../mock/data";
 import type { NewCampaignInput } from "../types";
 import { money } from "../lib/format";
 
@@ -12,10 +11,10 @@ export function CampaignScreen() {
       {made ? (
         <div className="card stack" role="status">
           <h3>Ready for the planner</h3>
-          <p><strong>{made.name}</strong> · ISBN {made.isbn} · {money(made.budgetCents)} · {made.assets.length} file(s)</p>
+          <p>ISBN {made.isbn} · {money(made.budgetCents)} · {made.assets.length} file(s)</p>
           <div className="actions"><button className="Button-uic Button-uic--outlined" onClick={() => setMade(null)}>Start over</button></div>
         </div>
-      ) : <CampaignCreateForm seasons={SEASONS} onSubmit={setMade} />}
+      ) : <CampaignCreateForm onSubmit={setMade} />}
     </>
   );
 }

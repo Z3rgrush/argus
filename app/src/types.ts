@@ -26,8 +26,6 @@ export interface AssetMeta {
 }
 
 export interface NewCampaignInput {
-  name: string;
-  seasonId: string;
   isbn: string;
   description: string;
   audience: string;

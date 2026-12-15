@@ -90,7 +90,6 @@ describe("campaign creation form", () => {
     const u = userEvent.setup();
     render(<CampaignScreen />);
     await u.click(screen.getByRole("button", { name: "Draft a plan" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Give the campaign a name.");
     expect(screen.getByRole("alert")).toHaveTextContent("Choose a title.");
   });
 });
