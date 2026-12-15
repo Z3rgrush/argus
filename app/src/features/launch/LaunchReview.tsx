@@ -17,7 +17,7 @@ interface Props {
 /** Review the plan one last time, then approve and launch. Blocked until the plan has no problems and an account is chosen. */
 export function LaunchReview({ plan, account, startDate, status, onApproveAndLaunch }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const problems = [...planProblems(plan), ...(account ? [] : ["Choose an ad account in step 3."])];
+  const problems = [...planProblems(plan), ...(account ? [] : ["Choose an ad account in step 2."])];
   const done = status !== "draft" && status !== "approved";
 
   return (
