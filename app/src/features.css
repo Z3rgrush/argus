@@ -24,3 +24,5 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .account-option { display: flex; gap: .75rem; align-items: center; padding: .75rem; border: 1px solid #c9cacb; border-radius: 4px; background: #fff; cursor: pointer; }
 .account-option span { display: grid; gap: .1rem; }
 .account-option--selected { border-color: #ce0e2d; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 0; }
+.summary dt { color: #5b6670; font-size: .875rem; } .summary dd { margin: 0; font-weight: 500; }

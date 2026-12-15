@@ -1,17 +1,14 @@
-import { useState } from "react";
-import { LaunchPanel } from "../features/launch/LaunchPanel";
-import type { CampaignStatus } from "../types";
+import { LaunchReview } from "../features/launch/LaunchReview";
+import { useFlow } from "../flow";
+import { AD_ACCOUNTS } from "../mock/accounts";
 
 export function LaunchScreen() {
-  const [status, setStatus] = useState<CampaignStatus>("draft");
+  const { plan, accountId, status, setStatus, startDate } = useFlow();
+  const account = AD_ACCOUNTS.find((a) => a.id === accountId) ?? null;
   return (
     <>
-      <h1>5. Launch</h1>
-      <div className="actions">
-        <button className="Button-uic Button-uic--outlined" onClick={() => setStatus("approved")}>Pretend the plan is approved</button>
-        <button className="Button-uic Button-uic--outlined" onClick={() => setStatus("draft")}>Reset</button>
-      </div>
-      <LaunchPanel status={status} startDate="2027-02-09" adAccountConnected onLaunch={() => setStatus("scheduled")} />
+      <h1>4. Launch</h1>
+      <LaunchReview plan={plan} account={account} startDate={startDate} status={status} onApproveAndLaunch={() => setStatus("scheduled")} />
     </>
   );
 }

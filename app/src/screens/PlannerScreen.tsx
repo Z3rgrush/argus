@@ -1,11 +1,12 @@
 import { PlanReview } from "../features/planner/PlanReview";
-import { SAMPLE_PLAN } from "../mock/data";
+import { useFlow } from "../flow";
 
 export function PlannerScreen() {
+  const { plan, setPlan } = useFlow();
   return (
     <>
-      <h1>4. Planner</h1>
-      <PlanReview initial={SAMPLE_PLAN} />
+      <h1>3. Planner</h1>
+      <PlanReview plan={plan} onChange={setPlan} />
     </>
   );
 }

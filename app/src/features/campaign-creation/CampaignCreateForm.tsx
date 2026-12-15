@@ -3,6 +3,7 @@ import type { AssetMeta, GoalType, NewCampaignInput, TitleInfo } from "../../typ
 import { dollarsToCents, money } from "../../lib/format";
 import { IsbnSearch } from "../title-selection/IsbnSearch";
 import { TitleCard } from "../title-selection/TitleCard";
+import { ManualTitleForm } from "../title-selection/ManualTitleForm";
 import { searchTitles } from "../../mock/data";
 import { AssetUploader } from "./AssetUploader";
 import { CampaignBrief } from "./CampaignBrief";
@@ -67,7 +68,12 @@ export function CampaignCreateForm({ seasons, search = searchTitles, onSubmit }:
             <TitleCard title={title} />
             <div className="actions"><button type="button" className="Button-uic Button-uic--outlined" onClick={() => setTitle(null)}>Change title</button></div>
           </>
-        ) : <IsbnSearch search={search} onSelect={setTitle} />}
+        ) : (
+          <>
+            <IsbnSearch search={search} onSelect={setTitle} />
+            <details><summary>Can’t find it? Add the title by hand</summary><ManualTitleForm onSubmit={setTitle} /></details>
+          </>
+        )}
       </div>
       <div className="card stack">
         <h3>3. About the campaign</h3>
