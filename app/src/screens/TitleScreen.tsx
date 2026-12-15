@@ -19,7 +19,7 @@ export function TitleScreen() {
       ) : (
         <>
           <div className="card stack"><IsbnSearch search={searchTitles} onSelect={setPicked} /></div>
-          <details className="card"><summary>Can’t find it? Add the title by hand</summary><ManualTitleForm defaultImprint="Henry Holt and Co." onSubmit={setPicked} /></details>
+          <details className="card"><summary>Can’t find it? Add the title by hand</summary><ManualTitleForm onSubmit={setPicked} /></details>
         </>
       )}
     </>

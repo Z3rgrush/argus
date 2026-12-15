@@ -4,8 +4,8 @@ import type { AdAccountCheck, LineItem, Plan, TitleInfo } from "../types";
 
 /** Everything here is sample data. Titles are invented and carry fake ISBNs. */
 export const SAMPLE_TITLES: TitleInfo[] = [
-  { isbn: withCheckDigit("978125000001"), title: "[Sample] The Last Lighthouse Keeper", author: "Mara Ellison", imprint: "Henry Holt and Co.", genre: "Literary fiction", pubDate: "2027-03-02", comps: ["The Salt Path", "Lessons in Chemistry"], source: "sample" },
-  { isbn: withCheckDigit("978125000002"), title: "[Sample] A Short History of Rain", author: "Tomas Reyes", imprint: "Henry Holt and Co.", genre: "Narrative nonfiction", pubDate: "2027-04-13", source: "sample" },
+  { isbn: withCheckDigit("978125000001"), title: "[Sample] The Last Lighthouse Keeper", author: "Mara Ellison", imprint: "Flatiron Books", genre: "Literary fiction", pubDate: "2027-03-02", comps: ["The Salt Path", "Lessons in Chemistry"], source: "sample" },
+  { isbn: withCheckDigit("978125000002"), title: "[Sample] A Short History of Rain", author: "Tomas Reyes", imprint: "Picador", genre: "Narrative nonfiction", pubDate: "2027-04-13", source: "sample" },
   { isbn: withCheckDigit("978125000003"), title: "[Sample] Murder at the Midnight Market", author: "Priya Nair", imprint: "Minotaur Books", genre: "Cozy mystery", pubDate: "2027-02-09", comps: ["The Thursday Murder Club"], source: "sample" },
   { isbn: withCheckDigit("978125000004"), title: "[Sample] Crownfall", author: "Ada Okonkwo", imprint: "Tor Books", genre: "Fantasy", pubDate: "2027-05-18", source: "sample" },
   { isbn: withCheckDigit("978125000005"), title: "[Sample] Better Meetings, Fewer Of Them", author: "Jonah Whitfield", imprint: "St. Martin's Press", genre: "Business nonfiction", pubDate: "2027-01-26", source: "sample" },
