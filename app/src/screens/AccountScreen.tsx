@@ -6,7 +6,7 @@ export function AccountScreen() {
   const { accountId, setAccountId } = useFlow();
   return (
     <>
-      <h1>2. Account</h1>
+      <h1>1. Account</h1>
       <AdAccountSelect accounts={AD_ACCOUNTS} value={accountId} onChange={setAccountId} />
     </>
   );

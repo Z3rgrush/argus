@@ -8,7 +8,7 @@ export function CampaignScreen() {
   const [made, setMade] = useState<NewCampaignInput | null>(null);
   return (
     <>
-      <h1>1. Campaign creation</h1>
+      <h1>2. Campaign creation</h1>
       {made ? (
         <div className="card stack" role="status">
           <h3>Ready for the planner</h3>

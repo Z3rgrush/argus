@@ -12,8 +12,8 @@ npm run build
 
 | Step | Component | Folder | What is in it |
 |---|---|---|---|
-| 1 | Campaign creation | `src/features/campaign-creation`, `src/features/title-selection` | `CampaignCreateForm`, `CampaignBrief`, `AssetUploader`, plus title search inside it: `IsbnSearch` (checks ISBNs), `TitleCard`, `ManualTitleForm` |
-| 2 | Account | `src/features/account` | `AdAccountSelect` (pre-loaded accounts in `src/mock/accounts.ts`), `PlatformBadge` |
+| 1 | Account | `src/features/account` | `AdAccountSelect` (pre-loaded accounts in `src/mock/accounts.ts`), `PlatformBadge` |
+| 2 | Campaign creation | `src/features/campaign-creation`, `src/features/title-selection` | `CampaignCreateForm`, `CampaignBrief`, `AssetUploader`, plus title search inside it: `IsbnSearch` (checks ISBNs), `TitleCard`, `ManualTitleForm` |
 | 3 | Planner | `src/features/planner` | `PlanReview`, `PlanOverview`, `BudgetSplitEditor`, `AdSetEditor`, `ReasoningPanel`, `PlanApproveBar` |
 | 4 | Launch | `src/features/launch` | `LaunchReview`, `PlanSummary`, `LaunchStatusTimeline` |
 | 5 | Reporting | `src/features/reporting` | `ReportingTable` (drill-down), `ReportFilters`, `ReportTotals`, `ExportButtons` (CSV and 3-tab Excel) |

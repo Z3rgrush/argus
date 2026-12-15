@@ -6,10 +6,10 @@ import { LaunchScreen } from "./screens/LaunchScreen";
 import { PlannerScreen } from "./screens/PlannerScreen";
 import { ReportingScreen } from "./screens/ReportingScreen";
 
-/** Screens in the order of the user flow: 1 Campaign creation (includes choosing the title), 2 Account, 3 Planner, 4 Launch, 5 Reporting. */
+/** Screens in the order of the user flow: 1 Account, 2 Campaign creation (includes choosing the title), 3 Planner, 4 Launch, 5 Reporting. */
 const SCREENS = [
-  { id: "campaign", label: "1. Campaign creation", view: CampaignScreen },
-  { id: "account", label: "2. Account", view: AccountScreen },
+  { id: "account", label: "1. Account", view: AccountScreen },
+  { id: "campaign", label: "2. Campaign creation", view: CampaignScreen },
   { id: "planner", label: "3. Planner", view: PlannerScreen },
   { id: "launch", label: "4. Launch", view: LaunchScreen },
   { id: "reporting", label: "5. Reporting", view: ReportingScreen },
