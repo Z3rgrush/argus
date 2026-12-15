@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PlannerScreen } from "./PlannerScreen";
 import { LaunchScreen } from "./LaunchScreen";
+import { AccountScreen } from "./AccountScreen";
 import { TitleScreen } from "./TitleScreen";
 import { CampaignScreen } from "./CampaignScreen";
 import { ReportingScreen } from "./ReportingScreen";
@@ -27,16 +28,19 @@ describe("planner", () => {
 describe("account", () => {
   it("shows the pre-loaded accounts and lets you pick one", async () => {
     const u = userEvent.setup();
-    render(<LaunchScreen />);
+    render(<AccountScreen />);
     expect(screen.getAllByRole("radio")).toHaveLength(3);
-    expect(screen.getByText("Approve the plan first.")).toBeInTheDocument();
     await u.click(screen.getByLabelText(/Account B/));
     expect(screen.getByLabelText(/Account B/)).toBeChecked();
   });
-  it("lets you launch once an account is chosen and the plan is approved", async () => {
+});
+
+describe("launch", () => {
+  it("is blocked until the plan is approved, then schedules", async () => {
     const u = userEvent.setup();
     render(<LaunchScreen />);
-    await u.click(screen.getByLabelText(/Account A/));
+    expect(screen.getByRole("button", { name: "Launch" })).toBeDisabled();
+    expect(screen.getByText("Approve the plan first.")).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Pretend the plan is approved" }));
     await u.click(screen.getByRole("button", { name: "Launch" }));
     await u.click(screen.getByRole("button", { name: "Yes, launch" }));

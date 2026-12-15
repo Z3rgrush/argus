@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { CampaignStatus } from "../../types";
 import { shortDate } from "../../lib/format";
 import { LaunchStatusTimeline } from "./LaunchStatusTimeline";
-import { PlatformBadge } from "./PlatformBadge";
+import { PlatformBadge } from "../account/PlatformBadge";
 
 interface Props {
   status: CampaignStatus;
