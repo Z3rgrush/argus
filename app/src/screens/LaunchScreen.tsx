@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LaunchReview } from "../features/launch/LaunchReview";
 import { useFlow } from "../flow";
-import { launchToMeta } from "../lib/launchApi";
+import { launchToMeta, previewTargeting } from "../lib/launchApi";
 import { AD_ACCOUNTS } from "../mock/accounts";
+import type { ResolvedAudience } from "../../server/meta/audience";
 import type { MetaLaunchResult } from "../../server/meta/types";
 
 export function LaunchScreen() {
@@ -10,6 +11,16 @@ export function LaunchScreen() {
   const account = AD_ACCOUNTS.find((a) => a.id === accountId) ?? null;
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<MetaLaunchResult | null>(null);
+
+  // Ask the server how each Meta ad set's audience text will be targeted. Redo it when the audiences change.
+  const audienceKey = JSON.stringify(plan.adSets.filter((a) => a.platform === "meta").map((a) => a.audience));
+  const [targeting, setTargeting] = useState<{ audiences: ResolvedAudience[] | null; loading: boolean }>({ audiences: null, loading: true });
+  useEffect(() => {
+    let current = true;
+    setTargeting((t) => ({ ...t, loading: true }));
+    void previewTargeting(JSON.parse(audienceKey)).then((audiences) => { if (current) setTargeting({ audiences, loading: false }); });
+    return () => { current = false; };
+  }, [audienceKey]);
 
   const launch = async () => {
     if (!account) return;
@@ -24,7 +35,7 @@ export function LaunchScreen() {
   return (
     <>
       <h1>4. Launch</h1>
-      <LaunchReview plan={plan} account={account} startDate={campaign.startDate} status={status} sending={sending} outcome={outcome} onApproveAndLaunch={launch} />
+      <LaunchReview plan={plan} account={account} startDate={campaign.startDate} status={status} sending={sending} targeting={targeting} outcome={outcome} onApproveAndLaunch={launch} />
     </>
   );
 }

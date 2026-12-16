@@ -16,6 +16,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): MetaConfig {
     linkTemplate: env.META_LINK_TEMPLATE ?? "https://us.macmillan.com/books/{isbn}",
     utcOffset: env.META_UTC_OFFSET ?? "-05:00",
     maxBudgetCents: Number(env.META_MAX_BUDGET_CENTS ?? 2_500_000),
+    salesOptimization: env.META_SALES_OPTIMIZATION === "VALUE" ? "VALUE" : "OFFSITE_CONVERSIONS",
+    cacheFile: env.META_CACHE_FILE ?? "server/data/interest-cache.json",
     allowedAccounts: (env.META_ALLOWED_ACCOUNTS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   };
 }

@@ -1,4 +1,6 @@
 import { buildLaunch } from "./buildLaunch.ts";
+import type { ResolvedAudience } from "./audience.ts";
+import { createResolver, type AudienceResolver } from "./interests.ts";
 import { dryRunClient, graphClient, type MetaClient } from "./client.ts";
 import type { MetaConfig, MetaCreated, MetaLaunchRequest, MetaLaunchResult } from "./types.ts";
 
@@ -7,10 +9,13 @@ import type { MetaConfig, MetaCreated, MetaLaunchRequest, MetaLaunchResult } fro
  * In dry-run mode nothing is sent. If a live step fails, we stop and report what already exists
  * so it can be found and removed; we never delete anything on Meta ourselves.
  */
-export async function launchToMeta(req: MetaLaunchRequest, cfg: MetaConfig, client?: MetaClient): Promise<MetaLaunchResult> {
+export async function launchToMeta(req: MetaLaunchRequest, cfg: MetaConfig, client?: MetaClient, resolve: AudienceResolver = createResolver(cfg)): Promise<MetaLaunchResult> {
   let built;
   try {
-    built = buildLaunch(req, cfg);
+    buildLaunch(req, cfg); // checks the plan before we ask Meta anything
+    const audiences: Record<string, ResolvedAudience> = {};
+    for (const s of req.plan.adSets) if (s.platform === "meta") audiences[s.id] = await resolve(s.audience);
+    built = buildLaunch(req, cfg, audiences);
   } catch (e) {
     return { ok: false, mode: cfg.live ? "live" : "dry-run", createdAs: cfg.createStatus, created: [], warnings: [], skipped: [], error: (e as Error).message };
   }
@@ -34,7 +39,7 @@ export async function launchToMeta(req: MetaLaunchRequest, cfg: MetaConfig, clie
       created.push({ type: "adset", name: a.adSet.name, id: set.id });
       const cr = await api.post(`${acct}/adcreatives`, a.creative.body);
       created.push({ type: "creative", name: a.creative.name, id: cr.id });
-      const ad = await api.post(`${acct}/ads`, { name: a.ad.name, adset_id: set.id, creative: { creative_id: cr.id }, status: cfg.createStatus });
+      const ad = await api.post(`${acct}/ads`, { name: a.ad.name, adset_id: set.id, creative: { creative_id: cr.id }, status: cfg.createStatus, ...a.ad.extra });
       created.push({ type: "ad", name: a.ad.name, id: ad.id });
     }
   } catch (e) {
