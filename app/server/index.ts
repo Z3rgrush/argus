@@ -2,11 +2,13 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { readConfig } from "./config.ts";
 import { launchToMeta } from "./meta/launch.ts";
+import { createResolver } from "./meta/interests.ts";
 import { uploadToMeta } from "./meta/upload.ts";
 import type { MetaLaunchRequest } from "./meta/types.ts";
 
 if (existsSync("server/.env")) process.loadEnvFile("server/.env");
 const cfg = readConfig();
+const resolveAudience = createResolver(cfg);
 const PORT = Number(process.env.PORT ?? 8787);
 
 function send(res: import("node:http").ServerResponse, status: number, body: unknown) {
@@ -41,6 +43,14 @@ createServer(async (req, res) => {
     const result = await uploadToMeta({ accountId: header("x-account-id"), filename, mime: header("content-type").split(";")[0], bytes }, cfg);
     return send(res, result.ok ? 200 : 422, result);
   }
+  if (req.method === "POST" && req.url === "/api/meta/targeting") {
+    // Shows how audience descriptions will be turned into Meta targeting. Reads from Meta, changes nothing.
+    const raw = (await readBody(req, 100_000))?.toString() ?? "";
+    let audiences: unknown;
+    try { audiences = JSON.parse(raw).audiences; } catch { /* handled below */ }
+    if (!Array.isArray(audiences) || audiences.length > 20 || !audiences.every((a) => typeof a === "string")) return send(res, 400, { error: "That request was not valid." });
+    return send(res, 200, { audiences: await Promise.all((audiences as string[]).map(resolveAudience)) });
+  }
   if (req.method === "POST" && req.url === "/api/meta/launch") {
     let raw = "";
     for await (const chunk of req) {
@@ -53,7 +63,7 @@ createServer(async (req, res) => {
     } catch {
       return send(res, 400, { error: "That request was not valid." });
     }
-    const result = await launchToMeta(body, cfg);
+    const result = await launchToMeta(body, cfg, undefined, resolveAudience);
     return send(res, result.ok ? 200 : 422, result);
   }
   send(res, 404, { error: "Not found." });

@@ -3,6 +3,8 @@ import type { AdAccount, CampaignStatus, Plan } from "../../types";
 import { shortDate } from "../../lib/format";
 import { planProblems } from "../planner/planRules";
 import type { MetaLaunchResult } from "../../../server/meta/types";
+import type { ResolvedAudience } from "../../../server/meta/audience";
+import { TargetingReview } from "./TargetingReview";
 import { LaunchStatusTimeline } from "./LaunchStatusTimeline";
 import { PlanSummary } from "./PlanSummary";
 
@@ -13,6 +15,8 @@ interface Props {
   status: CampaignStatus;
   /** True while the plan is being sent to Meta. */
   sending?: boolean;
+  /** How the Meta ad sets will be targeted, if the server could say. */
+  targeting?: { audiences: ResolvedAudience[] | null; loading: boolean };
   /** What the server said the last time we tried. */
   outcome?: MetaLaunchResult | null;
   /** One person signs off, and the campaign is scheduled to go live on its start date. */
@@ -20,7 +24,7 @@ interface Props {
 }
 
 /** Review the plan one last time, then approve and launch. Blocked until the plan has no problems and an account is chosen. */
-export function LaunchReview({ plan, account, startDate, status, sending = false, outcome = null, onApproveAndLaunch }: Props) {
+export function LaunchReview({ plan, account, startDate, status, sending = false, targeting, outcome = null, onApproveAndLaunch }: Props) {
   const [confirming, setConfirming] = useState(false);
   const problems = [...planProblems(plan), ...(account ? [] : ["Choose an ad account in step 1."])];
   const done = status === "scheduled" || status === "live" || status === "completed";
@@ -29,6 +33,7 @@ export function LaunchReview({ plan, account, startDate, status, sending = false
     <div className="stack">
       <LaunchStatusTimeline status={status} />
       <PlanSummary plan={plan} account={account} startDate={startDate} />
+      {targeting && <TargetingReview adSets={plan.adSets.filter((a) => a.platform === "meta")} audiences={targeting.audiences} loading={targeting.loading} />}
       {outcome && <MetaOutcome outcome={outcome} />}
       <div className="card stack" aria-label="Approve and launch">
         {done ? (

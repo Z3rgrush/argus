@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { SAMPLE_PLAN } from "../../src/mock/data";
 import { readConfig } from "../config";
+import { baseAudience, parseAudience } from "./audience";
 import { buildLaunch } from "./buildLaunch";
 import { graphClient, type MetaClient } from "./client";
 import { launchToMeta } from "./launch";
 import type { MetaConfig, MetaLaunchRequest } from "./types";
 
+const offline = async (a: string) => baseAudience(parseAudience(a));
 const cfg: MetaConfig = { ...readConfig({}), pageId: "123", accessToken: "SECRET", live: true };
 const req: MetaLaunchRequest = {
   accountId: "act_0000000001",
@@ -27,6 +29,10 @@ describe("buildLaunch", () => {
     expect(b.ads[0].adSet.body).toMatchObject({ lifetime_budget: 400_000, optimization_goal: "LINK_CLICKS", status: "PAUSED" });
     expect(b.skipped).toEqual(["google (not sent: Meta only for now)", "tiktok (not sent: Meta only for now)"]);
   });
+  it("targets the ages written in the audience, strictly", () => {
+    const set = buildLaunch(req, cfg).ads[0].adSet.body.targeting as any;
+    expect(set).toMatchObject({ age_min: 28, age_max: 64, targeting_automation: { advantage_audience: 0 } });
+  });
   it("tags the link so clicks are traceable", () => {
     const link = (buildLaunch(req, cfg).ads[0].creative.body as any).object_story_spec.link_data.link as string;
     expect(link).toContain("us.macmillan.com/books/9781250000014");
@@ -45,7 +51,7 @@ describe("buildLaunch", () => {
 describe("launchToMeta", () => {
   it("creates campaign, ad sets, creatives and ads in order, wiring up the IDs", async () => {
     const { client, calls } = fakeClient();
-    const r = await launchToMeta(req, cfg, client);
+    const r = await launchToMeta(req, cfg, client, offline);
     expect(r.ok).toBe(true);
     expect(calls.map((c) => c.path)).toEqual(["act_0000000001/campaigns", ...Array(2).fill(["adsets", "adcreatives", "ads"].map((p) => `act_0000000001/${p}`)).flat()]);
     expect(calls[1].body.campaign_id).toBe("id1");
@@ -53,26 +59,26 @@ describe("launchToMeta", () => {
     expect(r.created).toHaveLength(7);
   });
   it("is a dry run by default: sends nothing and shows what it would send", async () => {
-    const r = await launchToMeta(req, { ...cfg, live: false });
+    const r = await launchToMeta(req, { ...cfg, live: false }, undefined, offline);
     expect(r.ok && r.mode).toBe("dry-run");
     expect(r.preview).toHaveLength(7);
   });
   it("won't go live without a Facebook Page, but a dry run still works", async () => {
     const { client, calls } = fakeClient();
-    expect((await launchToMeta(req, { ...cfg, pageId: "" }, client)).ok).toBe(false);
+    expect((await launchToMeta(req, { ...cfg, pageId: "" }, client, offline)).ok).toBe(false);
     expect(calls).toHaveLength(0);
-    expect((await launchToMeta(req, { ...cfg, pageId: "", live: false })).ok).toBe(true);
+    expect((await launchToMeta(req, { ...cfg, pageId: "", live: false }, undefined, offline)).ok).toBe(true);
   });
   it("won't go live without an ad image", async () => {
     const { client, calls } = fakeClient();
-    const r = await launchToMeta({ ...req, campaign: { ...req.campaign, imageUrl: undefined } }, cfg, client);
+    const r = await launchToMeta({ ...req, campaign: { ...req.campaign, imageUrl: undefined } }, cfg, client, offline);
     expect(r.ok).toBe(false);
     expect(calls).toHaveLength(0);
   });
   it("stops at the first failure and reports what already exists", async () => {
     let n = 0;
     const client: MetaClient = { async post() { if (++n === 3) throw new Error("Invalid image"); return { id: `id${n}` }; } };
-    const r = await launchToMeta(req, cfg, client);
+    const r = await launchToMeta(req, cfg, client, offline);
     expect(r.ok).toBe(false);
     expect(r.error).toContain("Invalid image");
     expect(r.created.map((c) => c.type)).toEqual(["campaign", "adset"]);

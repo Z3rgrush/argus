@@ -138,3 +138,14 @@ describe("reporting", () => {
     await waitFor(() => expect(screen.getByText("Readers of literary fiction")).toBeInTheDocument());
   });
 });
+
+describe("launch targeting preview", () => {
+  it("shows how each audience will be targeted on Meta", async () => {
+    const aud = { ageMin: 28, ageMax: 64, genders: [], interests: [{ id: "1", name: "Book club", source: "match" }, { id: "2", name: "Oprah's Book Club", source: "related" }], unmatched: [], notes: [], warnings: [] };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ audiences: [aud, aud] }))));
+    render(<FlowProvider><LaunchScreen /></FlowProvider>);
+    expect(await screen.findAllByText("28–64")).toHaveLength(2);
+    expect(screen.getAllByText("Oprah's Book Club (related)")).toHaveLength(2);
+    vi.unstubAllGlobals();
+  });
+});

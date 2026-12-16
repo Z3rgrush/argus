@@ -1,4 +1,5 @@
 import { planProblems, SPEND_TOLERANCE } from "../../src/features/planner/planRules.ts";
+import { baseAudience, parseAudience, toMetaTargeting, type ResolvedAudience } from "./audience.ts";
 import type { MetaConfig, MetaLaunchRequest } from "./types.ts";
 
 type Body = Record<string, unknown>;
@@ -20,7 +21,7 @@ const ACCOUNT_ID = /^act_\d+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Turns an approved plan into the exact Meta requests, without sending anything. Throws a plain-language Error if the plan can't be launched. */
-export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig): BuiltLaunch {
+export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: Record<string, ResolvedAudience> = {}): BuiltLaunch {
   if (!req?.plan?.allocations || !req.plan.adSets || !req.campaign) throw new Error("That launch request was incomplete.");
   const problems = [...planProblems(req.plan)];
   if (!ACCOUNT_ID.test(req.accountId)) problems.push("That is not a valid ad account ID.");
@@ -66,6 +67,8 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig): BuiltLaunc
     } as Body,
   };
 
+  for (const s of metaSets) for (const w of audiences[s.id]?.warnings ?? []) warnings.push(`${s.name}: ${w}`);
+
   const ads: BuiltAd[] = metaSets.map((s) => ({
     adSet: {
       name: s.name,
@@ -80,13 +83,7 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig): BuiltLaunc
         bid_strategy: "LOWEST_COST_WITHOUT_CAP",
         destination_type: "WEBSITE",
         ...(isSales ? { promoted_object: { pixel_id: cfg.pixelId, custom_event_type: "PURCHASE" } } : {}),
-        // Broad for now: US adults. The planner's audience text is a description, not something Meta can read.
-        targeting: {
-          geo_locations: { countries: ["US"] },
-          age_min: 18,
-          age_max: 65,
-          targeting_automation: { advantage_audience: 1 },
-        },
+        targeting: toMetaTargeting(audiences[s.id] ?? baseAudience(parseAudience(s.audience))),
       },
     },
     creative: {
