@@ -79,7 +79,7 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
         start_time: start,
         end_time: end,
         billing_event: "IMPRESSIONS",
-        optimization_goal: isSales ? PREFERENCES.sales.optimizationGoal : "LINK_CLICKS",
+        optimization_goal: isSales ? cfg.salesOptimization : "LINK_CLICKS",
         destination_type: "WEBSITE",
         ...(isSales ? { promoted_object: { pixel_id: cfg.pixelId, custom_event_type: "PURCHASE" }, attribution_spec: PREFERENCES.sales.attributionSpec } : {}),
         targeting: toMetaTargeting(audiences[s.id] ?? baseAudience(parseAudience(s.audience))),

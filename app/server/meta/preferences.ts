@@ -11,7 +11,6 @@ export const PREFERENCES = {
   /** Sales (orders) campaigns. */
   sales: {
     objective: "OUTCOME_SALES",
-    optimizationGoal: "VALUE",
     callToAction: "ORDER_NOW",
     attributionSpec: [
       { event_type: "CLICK_THROUGH", window_days: 7 },

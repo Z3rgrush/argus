@@ -55,12 +55,16 @@ describe("buildLaunch", () => {
     const t = buildLaunch({ ...req, plan: { ...req.plan, adSets: [{ ...req.plan.adSets[0], audience: "book clubs" }, req.plan.adSets[1]] } }, cfg).ads[0].adSet.body.targeting as any;
     expect([t.age_min, t.age_max]).toEqual([18, 60]);
   });
+  it("optimises Sales for purchase value when the server is set to", () => {
+    const b = buildLaunch({ ...req, campaign: { ...req.campaign, goal: "orders" } }, { ...cfg, pixelId: "999", salesOptimization: "VALUE" });
+    expect(b.ads[0].adSet.body.optimization_goal).toBe("VALUE");
+  });
   it("builds a Sales campaign the way the Ads Manager preferences say", () => {
     const b = buildLaunch({ ...req, campaign: { ...req.campaign, goal: "orders" } }, { ...cfg, pixelId: "999" });
     expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_SALES", status: "PAUSED", is_adset_budget_sharing_enabled: false, spend_cap: 714_000 });
     expect(b.campaign.body).not.toHaveProperty("lifetime_budget"); // budgets sit on the ad sets
     const set = b.ads[0].adSet.body;
-    expect(set).toMatchObject({ lifetime_budget: 400_000, bid_strategy: "LOWEST_COST_WITHOUT_CAP", optimization_goal: "VALUE", promoted_object: { pixel_id: "999", custom_event_type: "PURCHASE" }, attribution_spec: [{ event_type: "CLICK_THROUGH", window_days: 7 }, { event_type: "VIEW_THROUGH", window_days: 1 }] });
+    expect(set).toMatchObject({ lifetime_budget: 400_000, bid_strategy: "LOWEST_COST_WITHOUT_CAP", optimization_goal: "OFFSITE_CONVERSIONS", promoted_object: { pixel_id: "999", custom_event_type: "PURCHASE" }, attribution_spec: [{ event_type: "CLICK_THROUGH", window_days: 7 }, { event_type: "VIEW_THROUGH", window_days: 1 }] });
     expect((b.ads[0].creative.body as any).object_story_spec.link_data.call_to_action.type).toBe("ORDER_NOW");
     expect(b.ads[0].ad.extra).toEqual({ tracking_specs: [{ "action.type": ["offsite_conversion"], fb_pixel: ["999"] }] });
   });
