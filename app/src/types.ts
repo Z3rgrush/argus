@@ -23,6 +23,8 @@ export interface AssetMeta {
   name: string;
   kind: AssetKind;
   sizeBytes: number;
+  /** Set for images and video once they are sent to the ad account on Meta. */
+  upload?: { state: "uploading" | "done" | "error"; message?: string; remoteId?: string; url?: string; dryRun?: boolean };
 }
 
 export interface NewCampaignInput {

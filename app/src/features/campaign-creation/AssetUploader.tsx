@@ -12,6 +12,11 @@ interface Props {
   /** Set once a campaign is live and no new files may be added. */
   locked?: boolean;
   single?: boolean;
+  /**
+   * If given, each image or video is sent here as soon as it is added (to Meta, in the app).
+   * It says what happened, and the list shows it next to the file.
+   */
+  upload?: (file: File, kind: AssetKind) => Promise<NonNullable<AssetMeta["upload"]>>;
 }
 
 const ACCEPT_ATTR: Record<AssetKind, string> = {
@@ -21,21 +26,35 @@ const ACCEPT_ATTR: Record<AssetKind, string> = {
 };
 
 /** Attach images, video or a marketing brief. Files are checked here before they are accepted. */
-export function AssetUploader({ label, accept, assets, onChange, locked, single }: Props) {
+export function AssetUploader({ label, accept, assets, onChange, locked, single, upload }: Props) {
   const ref = useRef<HTMLInputElement>(null);
+  // Uploads finish after the list may have changed, so always build on the latest list.
+  const latest = useRef(assets);
+  latest.current = assets;
   const [problems, setProblems] = useState<string[]>([]);
 
   const add = (files: FileList | null) => {
     if (!files) return;
     const next: AssetMeta[] = single ? [] : [...assets];
     const bad: string[] = [];
+    const toSend: { id: string; file: File; kind: AssetKind }[] = [];
     for (const f of Array.from(files)) {
       const c = checkUpload(f, accept);
-      if (c.ok) next.push({ id: `${f.name}-${f.size}-${next.length}`, name: f.name, kind: c.kind, sizeBytes: f.size });
-      else bad.push(c.reason);
+      if (!c.ok) { bad.push(c.reason); continue; }
+      const id = `${f.name}-${f.size}-${next.length}`;
+      const sends = upload && (c.kind === "image" || c.kind === "video");
+      next.push({ id, name: f.name, kind: c.kind, sizeBytes: f.size, ...(sends ? { upload: { state: "uploading" as const } } : {}) });
+      if (sends) toSend.push({ id, file: f, kind: c.kind });
     }
     setProblems(bad);
+    latest.current = next;
     onChange(next);
+    for (const s of toSend) {
+      void upload!(s.file, s.kind).then((result) => {
+        latest.current = latest.current.map((a) => (a.id === s.id ? { ...a, upload: result } : a));
+        onChange(latest.current);
+      });
+    }
     if (ref.current) ref.current.value = "";
   };
 
@@ -55,6 +74,7 @@ export function AssetUploader({ label, accept, assets, onChange, locked, single 
           {assets.map((a) => (
             <li key={a.id}>
               <span className="Chip-uic">{a.kind}</span> <span className="asset-name">{a.name}</span> <small className="muted">{fileSize(a.sizeBytes)}</small>
+              {a.upload && <small className={a.upload.state === "error" ? "error" : "muted"} role={a.upload.state === "error" ? "alert" : undefined}>{uploadText(a.upload)}</small>}
               {!locked && <button type="button" className="Button-uic Button-uic--outlined" onClick={() => onChange(assets.filter((x) => x.id !== a.id))} aria-label={`Remove ${a.name}`}>Remove</button>}
             </li>
           ))}
@@ -62,4 +82,10 @@ export function AssetUploader({ label, accept, assets, onChange, locked, single 
       )}
     </div>
   );
+}
+
+function uploadText(u: NonNullable<AssetMeta["upload"]>): string {
+  if (u.state === "uploading") return "Uploading to Meta…";
+  if (u.state === "error") return u.message ?? "The upload failed. Remove the file and try again.";
+  return u.dryRun ? "Dry run: checked, not uploaded to Meta" : "Uploaded to Meta";
 }

@@ -87,3 +87,20 @@ describe("graphClient", () => {
     expect(sent).toContain("access_token=SECRET");
   });
 });
+
+describe("buildLaunch with uploaded files", () => {
+  const withMedia = (c: Partial<MetaLaunchRequest["campaign"]>): MetaLaunchRequest => ({ ...req, campaign: { ...req.campaign, imageUrl: undefined, ...c } });
+  it("uses the uploaded image's hash", () => {
+    const b = buildLaunch(withMedia({ imageHash: "abc123", imageUrl: "https://x/y.jpg" }), cfg);
+    expect((b.ads[0].creative.body as any).object_story_spec.link_data).toMatchObject({ image_hash: "abc123" });
+    expect(b.warnings).toEqual([]);
+  });
+  it("builds a video ad with the image as its thumbnail, and warns if the thumbnail is missing", () => {
+    const ok = buildLaunch(withMedia({ videoId: "55", imageHash: "abc123" }), cfg);
+    expect((ok.ads[0].creative.body as any).object_story_spec.video_data).toMatchObject({ video_id: "55", image_hash: "abc123" });
+    expect(buildLaunch(withMedia({ videoId: "55" }), cfg).warnings.join()).toContain("needs an image");
+  });
+  it("refuses files that were only added in dry-run mode", () => {
+    expect(() => buildLaunch(withMedia({ imageHash: "dry_image_cover.jpg" }), cfg)).toThrow("dry-run");
+  });
+});

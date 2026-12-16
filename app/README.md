@@ -43,4 +43,6 @@ To go live, copy `server/.env.example` to `server/.env` and fill in:
 | `META_CREATE_STATUS` | `PAUSED` (default) or `ACTIVE` |
 | `META_ALLOWED_ACCOUNTS` | Optional list of ad accounts that may be launched into |
 
-Known gaps: ad images must be a public URL (uploads aren't sent yet); targeting is broad US 18–65 because the planner's audience text isn't something Meta can read; the plan reads dates in `META_UTC_OFFSET`.
+**Images and video.** When someone adds a picture or video in Campaign creation, it is sent to the chosen ad account on Meta right away (`POST /api/meta/upload`; images go to `adimages`, video to `advideos`). Meta returns an image hash and hosted URL, or a video ID, and the launch step uses those. Ads use the first image and first video added. A video ad also needs an image, which Meta uses as its thumbnail. Meta takes JPEG, PNG or GIF images and MP4 or MOV video, not WebP or WebM. In a dry run, files are checked but not uploaded, and they can't be launched live.
+
+Known gaps: targeting is broad US 18–65 because the planner's audience text isn't something Meta can read; the plan reads dates in `META_UTC_OFFSET`.

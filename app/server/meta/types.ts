@@ -10,8 +10,11 @@ export interface MetaLaunchRequest {
     /** "YYYY-MM-DD" */
     startDate: string;
     endDate: string;
-    /** Public URL of the ad image. Meta fetches it. */
+    /** An image already uploaded to this ad account (preferred), and where Meta hosts it. */
+    imageHash?: string;
     imageUrl?: string;
+    /** A video already uploaded to this ad account. Needs an image too, used as its thumbnail. */
+    videoId?: string;
   };
   plan: Pick<Plan, "totalCents" | "allocations" | "adSets">;
 }
@@ -59,5 +62,24 @@ export interface MetaLaunchResult {
   warnings: string[];
   /** Plan parts that were left out (non-Meta platforms). */
   skipped: string[];
+  error?: string;
+}
+
+/** A file that now lives in the ad account on Meta. */
+export interface MetaAsset {
+  kind: "image" | "video";
+  /** An image's hash, or a video's ID. This is what ads refer to. */
+  id: string;
+  /** Where Meta hosts an image. Videos don't get one until Meta finishes processing them. */
+  url?: string;
+  name: string;
+  /** True when nothing was really uploaded (dry run). Such files can't be launched live. */
+  dryRun: boolean;
+}
+
+export interface MetaUploadResult {
+  ok: boolean;
+  mode: "dry-run" | "live";
+  asset?: MetaAsset;
   error?: string;
 }

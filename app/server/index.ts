@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { readConfig } from "./config.ts";
 import { launchToMeta } from "./meta/launch.ts";
+import { uploadToMeta } from "./meta/upload.ts";
 import type { MetaLaunchRequest } from "./meta/types.ts";
 
 if (existsSync("server/.env")) process.loadEnvFile("server/.env");
@@ -13,10 +14,32 @@ function send(res: import("node:http").ServerResponse, status: number, body: unk
   res.end(JSON.stringify(body));
 }
 
+/** Reads a request body, giving up if it is bigger than `max` bytes. */
+async function readBody(req: import("node:http").IncomingMessage, max: number): Promise<Buffer | null> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > max) return null;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/api/meta/status") {
     // Says how the server is set up, never the secrets themselves.
     return send(res, 200, { mode: cfg.live ? "live" : "dry-run", createStatus: cfg.createStatus, pageConfigured: cfg.pageId !== "" });
+  }
+  if (req.method === "POST" && req.url === "/api/meta/upload") {
+    // The file itself is the request body. Which account and what it's called travel in headers.
+    const bytes = await readBody(req, 30 * 1024 * 1024);
+    if (!bytes) return send(res, 413, { ok: false, mode: cfg.live ? "live" : "dry-run", error: "That file is too large." });
+    const header = (name: string) => String(req.headers[name] ?? "");
+    let filename = "upload";
+    try { filename = decodeURIComponent(header("x-filename")); } catch { /* keep the default */ }
+    const result = await uploadToMeta({ accountId: header("x-account-id"), filename, mime: header("content-type").split(";")[0], bytes }, cfg);
+    return send(res, result.ok ? 200 : 422, result);
   }
   if (req.method === "POST" && req.url === "/api/meta/launch") {
     let raw = "";

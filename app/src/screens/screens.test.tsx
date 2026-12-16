@@ -98,6 +98,28 @@ describe("campaign creation", () => {
   });
 });
 
+describe("campaign creation uploads", () => {
+  it("sends an added image to the server and shows it was uploaded", async () => {
+    const u = userEvent.setup();
+    const asset = { kind: "image", id: "H1", url: "https://scontent/x.png", name: "cover.png", dryRun: false };
+    const f = vi.fn(async () => new Response(JSON.stringify({ ok: true, mode: "live", asset })));
+    vi.stubGlobal("fetch", f);
+    render(<FlowProvider initial={{ accountId: "act_2693505334420213" }}><CampaignScreen /></FlowProvider>);
+    await u.upload(screen.getByLabelText(/Images and video/), new File([new Uint8Array(10)], "cover.png", { type: "image/png" }));
+    expect(await screen.findByText("Uploaded to Meta")).toBeInTheDocument();
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/meta/upload");
+    expect((init.headers as Record<string, string>)["X-Account-Id"]).toBe("act_2693505334420213");
+    vi.unstubAllGlobals();
+  });
+  it("says to choose an account first when none is chosen", async () => {
+    const u = userEvent.setup();
+    render(<FlowProvider><CampaignScreen /></FlowProvider>);
+    await u.upload(screen.getByLabelText(/Images and video/), new File([new Uint8Array(10)], "cover.png", { type: "image/png" }));
+    expect(await screen.findByText("Choose an ad account in step 1 first.")).toBeInTheDocument();
+  });
+});
+
 describe("campaign creation form", () => {
   it("lists what is missing", async () => {
     const u = userEvent.setup();

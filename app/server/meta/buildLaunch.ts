@@ -30,11 +30,15 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig): BuiltLaunc
   else if (endDate <= startDate) problems.push("The end date must be after the start date.");
   if (req.plan.totalCents > cfg.maxBudgetCents) problems.push(`This launch is over the server's limit of $${(cfg.maxBudgetCents / 100).toLocaleString("en-US")}.`);
   if (req.campaign.goal === "orders" && !cfg.pixelId) problems.push("Order campaigns need a Meta pixel (META_PIXEL_ID) on the server.");
-  if (problems.length > 0) throw new Error(problems.join(" "));
-
   const warnings: string[] = [];
   if (!cfg.pageId) warnings.push("No Facebook Page is set up on the server (META_PAGE_ID).");
-  if (!req.campaign.imageUrl) warnings.push("No ad image. Meta needs one before the ads can be created.");
+  const { imageHash, imageUrl, videoId } = req.campaign;
+  const hasImage = Boolean(imageHash || imageUrl);
+  if (!hasImage && !videoId) warnings.push("No ad image or video. Meta needs one before the ads can be created.");
+  else if (videoId && !hasImage) warnings.push("A video ad also needs an image, which Meta shows before the video plays. Add one in Campaign creation.");
+  if (cfg.live && [imageHash, videoId].some((x) => x?.startsWith("dry_"))) problems.push("These files were added in dry-run mode and were never uploaded to Meta. Add them again.");
+
+  if (problems.length > 0) throw new Error(problems.join(" "));
 
   const metaSets = req.plan.adSets.filter((a) => a.platform === "meta");
   const skipped = [...new Set(req.plan.allocations.filter((a) => a.platform !== "meta").map((a) => a.platform))]
@@ -91,13 +95,25 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig): BuiltLaunc
         name: `${s.name} creative`,
         object_story_spec: {
           page_id: cfg.pageId,
-          link_data: {
-            link,
-            message: s.creative.primaryText,
-            name: s.creative.headline,
-            ...(req.campaign.imageUrl ? { picture: req.campaign.imageUrl } : {}),
-            call_to_action: { type: "SHOP_NOW", value: { link } },
-          },
+          ...(videoId
+            ? {
+                video_data: {
+                  video_id: videoId,
+                  message: s.creative.primaryText,
+                  title: s.creative.headline,
+                  ...(imageHash ? { image_hash: imageHash } : imageUrl ? { image_url: imageUrl } : {}),
+                  call_to_action: { type: "SHOP_NOW", value: { link } },
+                },
+              }
+            : {
+                link_data: {
+                  link,
+                  message: s.creative.primaryText,
+                  name: s.creative.headline,
+                  ...(imageHash ? { image_hash: imageHash } : imageUrl ? { picture: imageUrl } : {}),
+                  call_to_action: { type: "SHOP_NOW", value: { link } },
+                },
+              }),
         },
       },
     },

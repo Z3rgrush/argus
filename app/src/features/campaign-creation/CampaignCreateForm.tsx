@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AssetMeta, GoalType, NewCampaignInput, TitleInfo } from "../../types";
+import type { AssetKind, AssetMeta, GoalType, NewCampaignInput, TitleInfo } from "../../types";
 import { dollarsToCents, money } from "../../lib/format";
 import { IsbnSearch } from "../title-selection/IsbnSearch";
 import { TitleCard } from "../title-selection/TitleCard";
@@ -11,6 +11,8 @@ import { CampaignBrief } from "./CampaignBrief";
 interface Props {
   search?: (q: string) => Promise<TitleInfo[]>;
   onSubmit: (input: NewCampaignInput) => void;
+  /** Sends a picture or video to the ad platform when it is added. Without it, files are only checked. */
+  uploadAsset?: (file: File, kind: AssetKind) => Promise<NonNullable<AssetMeta["upload"]>>;
 }
 
 const MIN_BUDGET_CENTS = 50_000;
@@ -19,7 +21,7 @@ const MIN_BUDGET_CENTS = 50_000;
  * Create a campaign: find the title, describe it (or attach a brief), add creative, set budget and goal.
  * One title per campaign for now. Multi-title campaigns are an open question in the sheet.
  */
-export function CampaignCreateForm({ search = searchTitles, onSubmit }: Props) {
+export function CampaignCreateForm({ search = searchTitles, onSubmit, uploadAsset }: Props) {
   const [title, setTitle] = useState<TitleInfo | null>(null);
   const [brief, setBrief] = useState({ description: "", audience: "", brief: [] as AssetMeta[] });
   const [creative, setCreative] = useState<AssetMeta[]>([]);
@@ -36,6 +38,8 @@ export function CampaignCreateForm({ search = searchTitles, onSubmit }: Props) {
     if (!title) errs.push("Choose a title.");
     if (!brief.description.trim() && brief.brief.length === 0) errs.push("Describe the campaign or upload a brief.");
     if (cents === null || cents < MIN_BUDGET_CENTS) errs.push(`Enter a budget of at least ${money(MIN_BUDGET_CENTS)}.`);
+    if (creative.some((a) => a.upload?.state === "uploading")) errs.push("Wait for the uploads to finish.");
+    if (creative.some((a) => a.upload?.state === "error")) errs.push("Remove the files that failed to upload, or try them again.");
     if (!start || !end) errs.push("Choose a start and end date.");
     else if (end < start) errs.push("The end date can’t be before the start date.");
     setErrors(errs);
@@ -65,7 +69,7 @@ export function CampaignCreateForm({ search = searchTitles, onSubmit }: Props) {
       <div className="card stack">
         <h3>2. About the campaign</h3>
         <CampaignBrief {...brief} onChange={setBrief} />
-        <AssetUploader label="Images and video" accept={["image", "video"]} assets={creative} onChange={setCreative} />
+        <AssetUploader label="Images and video" accept={["image", "video"]} assets={creative} onChange={setCreative} upload={uploadAsset} />
       </div>
       <div className="card stack">
         <h3>3. Budget and goals</h3>
