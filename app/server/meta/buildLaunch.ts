@@ -62,12 +62,9 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
       status: cfg.createStatus,
       buying_type: "AUCTION",
       special_ad_categories: [],
-      ...(isSales
-        // Sales: the budget sits on the campaign (Advantage+ campaign budget) and Meta shares it across the ad sets.
-        // Meta doesn't allow a spend cap alongside a campaign lifetime budget; the budget itself is the limit.
-        ? { bid_strategy: "LOWEST_COST_WITHOUT_CAP", lifetime_budget: metaBudget, start_time: start, stop_time: end }
-        // Click-outs: each ad set has its own budget, and Meta stops spending at the approved budget +2%.
-        : { is_adset_budget_sharing_enabled: false, spend_cap: Math.round(metaBudget * (1 + SPEND_TOLERANCE)) }),
+      // Each ad set has its own budget, and Meta stops spending at the approved budget +2%.
+      is_adset_budget_sharing_enabled: false,
+      spend_cap: Math.round(metaBudget * (1 + SPEND_TOLERANCE)),
     } as Body,
   };
 
@@ -77,7 +74,8 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
       body: {
         name: s.name,
         status: cfg.createStatus,
-        ...(isSales ? {} : { lifetime_budget: s.budgetCents, bid_strategy: "LOWEST_COST_WITHOUT_CAP" }),
+        lifetime_budget: s.budgetCents,
+        bid_strategy: "LOWEST_COST_WITHOUT_CAP",
         start_time: start,
         end_time: end,
         billing_event: "IMPRESSIONS",

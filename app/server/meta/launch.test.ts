@@ -57,13 +57,10 @@ describe("buildLaunch", () => {
   });
   it("builds a Sales campaign the way the Ads Manager preferences say", () => {
     const b = buildLaunch({ ...req, campaign: { ...req.campaign, goal: "orders" } }, { ...cfg, pixelId: "999" });
-    expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_SALES", status: "PAUSED", bid_strategy: "LOWEST_COST_WITHOUT_CAP", lifetime_budget: 700_000, stop_time: "2027-03-09T23:59:59-08:00" });
-    expect(b.campaign.body).not.toHaveProperty("is_adset_budget_sharing_enabled");
-    expect(b.campaign.body).not.toHaveProperty("spend_cap"); // Meta refuses a spend cap next to a campaign budget
+    expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_SALES", status: "PAUSED", is_adset_budget_sharing_enabled: false, spend_cap: 714_000 });
+    expect(b.campaign.body).not.toHaveProperty("lifetime_budget"); // budgets sit on the ad sets
     const set = b.ads[0].adSet.body;
-    expect(set).toMatchObject({ optimization_goal: "VALUE", promoted_object: { pixel_id: "999", custom_event_type: "PURCHASE" }, attribution_spec: [{ event_type: "CLICK_THROUGH", window_days: 7 }, { event_type: "VIEW_THROUGH", window_days: 1 }] });
-    expect(set).not.toHaveProperty("lifetime_budget");
-    expect(set).not.toHaveProperty("bid_strategy");
+    expect(set).toMatchObject({ lifetime_budget: 400_000, bid_strategy: "LOWEST_COST_WITHOUT_CAP", optimization_goal: "VALUE", promoted_object: { pixel_id: "999", custom_event_type: "PURCHASE" }, attribution_spec: [{ event_type: "CLICK_THROUGH", window_days: 7 }, { event_type: "VIEW_THROUGH", window_days: 1 }] });
     expect((b.ads[0].creative.body as any).object_story_spec.link_data.call_to_action.type).toBe("ORDER_NOW");
     expect(b.ads[0].ad.extra).toEqual({ tracking_specs: [{ "action.type": ["offsite_conversion"], fb_pixel: ["999"] }] });
   });
