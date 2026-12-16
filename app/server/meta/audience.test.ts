@@ -42,25 +42,42 @@ describe("toMetaTargeting", () => {
 
 describe("createResolver", () => {
   const reply = (data: unknown) => new Response(JSON.stringify({ data }));
-  it("finds interests for each phrase, adds related ones, and dedupes", async () => {
+  it("finds interests that are about each phrase, adds related ones, and ignores noise", async () => {
     const seen: string[] = [];
     const f = (async (u: URL) => {
       seen.push(`${u.searchParams.get("type")}:${u.searchParams.get("q") ?? u.searchParams.get("interest_list")}`);
-      if (u.searchParams.get("type") === "adinterest") return reply([{ id: "10", name: "Book club" }, { id: "11", name: "Reading" }]);
-      return reply([{ id: "12", name: "Oprah's Book Club" }, { id: "10", name: "Book club" }]);
+      if (u.searchParams.get("type") === "adinterestvalid") {
+        // Meta has retired "Book discussion club" here.
+        const ids: string[] = JSON.parse(u.searchParams.get("interest_fbid_list")!);
+        return reply(ids.map((id) => ({ id, name: "x", valid: id !== "11" })));
+      }
+      if (u.searchParams.get("type") === "adinterest") {
+        // Meta finds nothing for the plural, as it really does.
+        if (u.searchParams.get("q") === "book clubs") return reply([]);
+        return reply([
+          { id: "10", name: "Oprah's Book Club", audience_size_lower_bound: 274030 },
+          { id: "11", name: "Book discussion club", audience_size_lower_bound: 5147389 },
+          { id: "99", name: "Coffeehouses", audience_size_lower_bound: 411936607 },
+        ]);
+      }
+      return reply([
+        { id: "12", name: "Book review blogs (website)", path: ["Interests", "Additional interests"] },
+        { id: "13", name: "Mean Girls (movie)", path: ["Interests", "Additional interests"] },
+        { id: "14", name: "Community & Club page admins", path: ["Behaviors", "Digital activities"] },
+        { id: "10", name: "Oprah's Book Club (television show)", path: ["Interests"] },
+      ]);
     }) as unknown as typeof fetch;
     const r = await createResolver({ accessToken: "T", apiVersion: "v23.0" }, f)("Ages 18-42, interested in book clubs");
     expect([r.ageMin, r.ageMax]).toEqual([18, 42]);
     expect(r.interests).toEqual([
-      { id: "10", name: "Book club", source: "match" },
-      { id: "11", name: "Reading", source: "match" },
-      { id: "12", name: "Oprah's Book Club", source: "related" },
+      { id: "10", name: "Oprah's Book Club", source: "match" },
+      { id: "12", name: "Book review blogs", source: "related" },
     ]);
-    expect(seen[0]).toBe("adinterest:book clubs");
+    expect(seen.slice(0, 2)).toEqual(["adinterest:book clubs", "adinterest:book club"]);
   });
   it("warns (and so blocks a live launch) when nothing matches or Meta can't be reached", async () => {
     const none = createResolver({ accessToken: "T", apiVersion: "v23.0" }, (async () => reply([])) as unknown as typeof fetch);
-    expect((await none("interested in zzzz")).warnings[0]).toContain("Reword");
+    expect((await none("interested in zzzz")).warnings[0]).toContain("Describe the readers");
     const down = createResolver({ accessToken: "SECRET", apiVersion: "v23.0" }, (async () => new Response(JSON.stringify({ error: { message: "expired SECRET" } }), { status: 400 })) as unknown as typeof fetch);
     const r = await down("book clubs");
     expect(r.warnings[0]).toContain("[token]");
