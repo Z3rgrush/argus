@@ -47,9 +47,9 @@ describe("account", () => {
   it("shows the pre-loaded accounts and lets you pick one", async () => {
     const u = userEvent.setup();
     render(<FlowProvider><AccountScreen /></FlowProvider>);
-    expect(screen.getAllByRole("radio")).toHaveLength(3);
-    await u.click(screen.getByLabelText(/Account B/));
-    expect(screen.getByLabelText(/Account B/)).toBeChecked();
+    expect(screen.getAllByRole("radio")).toHaveLength(1);
+    await u.click(screen.getByLabelText(/Macmillan Meta ad account/));
+    expect(screen.getByLabelText(/Macmillan Meta ad account/)).toBeChecked();
   });
 });
 
@@ -63,7 +63,7 @@ describe("launch", () => {
     const u = userEvent.setup();
     const live = { ok: true, mode: "live", createdAs: "ACTIVE", created: [{ type: "campaign", name: "C", id: "1" }], warnings: [], skipped: [] };
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(live))));
-    render(<FlowProvider initial={{ accountId: "act_0000000001" }}><LaunchScreen /></FlowProvider>);
+    render(<FlowProvider initial={{ accountId: "act_2693505334420213" }}><LaunchScreen /></FlowProvider>);
     expect(screen.getByText("A lighthouse. A secret. A choice.")).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Approve and launch" }));
     await u.click(screen.getByRole("button", { name: "Yes, approve and launch" }));
@@ -74,7 +74,7 @@ describe("launch", () => {
   it("tells you plainly when the server isn't running", async () => {
     const u = userEvent.setup();
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fail"); }));
-    render(<FlowProvider initial={{ accountId: "act_0000000001" }}><LaunchScreen /></FlowProvider>);
+    render(<FlowProvider initial={{ accountId: "act_2693505334420213" }}><LaunchScreen /></FlowProvider>);
     await u.click(screen.getByRole("button", { name: "Approve and launch" }));
     await u.click(screen.getByRole("button", { name: "Yes, approve and launch" }));
     expect(await screen.findByText(/npm run server/)).toBeInTheDocument();
