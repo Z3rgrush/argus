@@ -59,27 +59,40 @@ describe("launch", () => {
     expect(screen.getByRole("button", { name: "Approve and launch" })).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Choose an ad account");
   });
-  it("shows the plan for review, then approves and schedules", async () => {
+  it("shows the plan for review, then approves and sends it to Meta", async () => {
     const u = userEvent.setup();
+    const live = { ok: true, mode: "live", createdAs: "ACTIVE", created: [{ type: "campaign", name: "C", id: "1" }], warnings: [], skipped: [] };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(live))));
     render(<FlowProvider initial={{ accountId: "act_0000000001" }}><LaunchScreen /></FlowProvider>);
     expect(screen.getByText("A lighthouse. A secret. A choice.")).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: "Approve and launch" }));
     await u.click(screen.getByRole("button", { name: "Yes, approve and launch" }));
-    expect(screen.getByRole("status")).toHaveTextContent("It goes live on");
+    expect(await screen.findByText("Sent to Meta.")).toBeInTheDocument();
+    expect(screen.getByText(/It goes live on/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+  it("tells you plainly when the server isn't running", async () => {
+    const u = userEvent.setup();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fail"); }));
+    render(<FlowProvider initial={{ accountId: "act_0000000001" }}><LaunchScreen /></FlowProvider>);
+    await u.click(screen.getByRole("button", { name: "Approve and launch" }));
+    await u.click(screen.getByRole("button", { name: "Yes, approve and launch" }));
+    expect(await screen.findByText(/npm run server/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });
 
 describe("campaign creation", () => {
   it("finds a title by search and shows its details", async () => {
     const u = userEvent.setup();
-    render(<CampaignScreen />);
+    render(<FlowProvider><CampaignScreen /></FlowProvider>);
     await u.type(screen.getByLabelText(/Search by ISBN/), "Lighthouse");
     await u.click(await screen.findByText(/The Last Lighthouse Keeper/));
     expect(screen.getByRole("button", { name: "Change title" })).toBeInTheDocument();
   });
   it("flags a bad ISBN", async () => {
     const u = userEvent.setup();
-    render(<CampaignScreen />);
+    render(<FlowProvider><CampaignScreen /></FlowProvider>);
     await u.type(screen.getByLabelText(/Search by ISBN/), "9780306406158");
     expect(screen.getByText(/check-digit/)).toBeInTheDocument();
   });
@@ -88,7 +101,7 @@ describe("campaign creation", () => {
 describe("campaign creation form", () => {
   it("lists what is missing", async () => {
     const u = userEvent.setup();
-    render(<CampaignScreen />);
+    render(<FlowProvider><CampaignScreen /></FlowProvider>);
     await u.click(screen.getByRole("button", { name: "Draft a plan" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Choose a title.");
   });

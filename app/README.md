@@ -23,3 +23,24 @@ Each component takes its data and its actions as props, so a real backend can be
 Rules the components already enforce, from the sheet: minimum budget per platform ($500), budget split must add up, Meta must be in the plan, ad copy limits (headline 40, primary text 125), one-person approval, images up to 10 MB, video up to 25 MB, briefs up to 5 MB, no SVG, and report totals that reconcile from ads up to campaigns.
 
 Not in this sprint: multi-title campaigns, manual line-item creation, adding creative to a live campaign (the uploader supports a `locked` state), suggestions, sales attribution, the learning loop.
+
+## Sending a plan to Meta
+
+"Approve and launch" posts the plan to a small server in `server/` (`npm run server`, port 8787; the dev site proxies `/api` to it). The server holds the Meta access token, so it never reaches the browser or this repo.
+
+It creates, in order: one campaign, then for each Meta ad set an ad set, an ad creative and an ad. Everything is created **PAUSED**, the campaign gets a spend cap of the Meta budget +2%, and non-Meta platforms are left out for now.
+
+**Dry run is the default.** With no token, or `META_LIVE` not `true`, the server checks the plan, builds every request and sends nothing. The Launch page lists what it would create.
+
+To go live, copy `server/.env.example` to `server/.env` and fill in:
+
+| Setting | What it is |
+| --- | --- |
+| `META_ACCESS_TOKEN` | System User token with `ads_management` for the ad accounts |
+| `META_PAGE_ID` | Facebook Page the ads run as |
+| `META_LIVE` | `true` to send for real |
+| `META_PIXEL_ID` | Only for "orders" campaigns |
+| `META_CREATE_STATUS` | `PAUSED` (default) or `ACTIVE` |
+| `META_ALLOWED_ACCOUNTS` | Optional list of ad accounts that may be launched into |
+
+Known gaps: ad images must be a public URL (uploads aren't sent yet); targeting is broad US 18–65 because the planner's audience text isn't something Meta can read; the plan reads dates in `META_UTC_OFFSET`.
