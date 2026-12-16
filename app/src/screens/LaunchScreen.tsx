@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LaunchReview } from "../features/launch/LaunchReview";
-import { useFlow } from "../flow";
+import { go, useFlow } from "../flow";
 import { launchToMeta, previewTargeting } from "../lib/launchApi";
 import { AD_ACCOUNTS } from "../mock/accounts";
 import type { ResolvedAudience } from "../../server/meta/audience";
@@ -36,6 +36,7 @@ export function LaunchScreen() {
     <>
       <h1>4. Launch</h1>
       <LaunchReview plan={plan} account={account} startDate={campaign.startDate} status={status} sending={sending} targeting={targeting} outcome={outcome} onApproveAndLaunch={launch} />
+      {outcome?.ok && <div className="actions"><button className="Button-uic" onClick={() => go("reporting")}>View reporting</button></div>}
     </>
   );
 }

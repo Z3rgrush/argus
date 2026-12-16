@@ -27,3 +27,7 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .account-option--selected { border-color: #ce0e2d; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 0; }
 .summary dt { color: #5b6670; font-size: .875rem; } .summary dd { margin: 0; font-weight: 500; }
+
+/* Steps that aren't open yet, and steps already done. */
+.app-nav .step-locked { padding: 0.55rem 0.9rem; color: var(--text-primary-black-medium); opacity: 0.45; cursor: not-allowed; font-weight: 500; }
+.app-nav a.step-done::before { content: "\2713\00a0"; }

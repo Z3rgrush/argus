@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlowProvider } from "./flow";
+import { FlowProvider, useFlow, type StepId } from "./flow";
 import { CampaignScreen } from "./screens/CampaignScreen";
 import { AccountScreen } from "./screens/AccountScreen";
 import { LaunchScreen } from "./screens/LaunchScreen";
@@ -18,25 +18,41 @@ const SCREENS = [
 const fromHash = () => SCREENS.find((s) => s.id === window.location.hash.slice(1)) ?? SCREENS[0];
 
 export default function App() {
-  const [current, setCurrent] = useState(fromHash);
+  return <FlowProvider><Shell /></FlowProvider>;
+}
+
+function Shell() {
+  const { accountId, drafted } = useFlow();
+  const [requested, setRequested] = useState(fromHash);
   useEffect(() => {
-    const on = () => setCurrent(fromHash());
+    const on = () => setRequested(fromHash());
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
+
+  // Each step opens once the one before it is done. Reporting is always open.
+  const open: Record<StepId, boolean> = { account: true, campaign: !!accountId, planner: drafted, launch: drafted, reporting: true };
+  const fallback: StepId = !accountId ? "account" : "campaign";
+  const current = open[requested.id] ? requested : SCREENS.find((s) => s.id === fallback)!;
   const View = current.view;
+  const at = SCREENS.findIndex((s) => s.id === current.id);
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <span className="brand"><span className="brand-mark">A</span> ARGUS</span>
-        <nav className="app-nav" aria-label="Sprint components">
-          {SCREENS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} aria-current={s.id === current.id ? "page" : undefined}>{s.label}</a>
-          ))}
+        <nav className="app-nav" aria-label="Steps">
+          {SCREENS.map((s, i) =>
+            open[s.id] ? (
+              <a key={s.id} href={`#${s.id}`} className={i < at && s.id !== "reporting" ? "step-done" : undefined} aria-current={s.id === current.id ? "page" : undefined}>{s.label}</a>
+            ) : (
+              <span key={s.id} className="step-locked" aria-disabled="true">{s.label}</span>
+            ),
+          )}
         </nav>
       </header>
-      <main className="app-main stack"><FlowProvider><View /></FlowProvider></main>
-      <footer className="app-footer muted">Front-end components on sample data. No real ads, titles or sales.</footer>
+      <main className="app-main stack"><View /></main>
+      <footer className="app-footer muted">Choose an account, create a campaign, review the plan, then launch. Launches are created paused.</footer>
     </div>
   );
 }

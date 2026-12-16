@@ -1,5 +1,5 @@
 import { AdAccountSelect } from "../features/account/AdAccountSelect";
-import { useFlow } from "../flow";
+import { go, useFlow } from "../flow";
 import { AD_ACCOUNTS } from "../mock/accounts";
 
 export function AccountScreen() {
@@ -8,6 +8,7 @@ export function AccountScreen() {
     <>
       <h1>1. Account</h1>
       <AdAccountSelect accounts={AD_ACCOUNTS} value={accountId} onChange={setAccountId} />
+      {accountId && <div className="actions"><button className="Button-uic" onClick={() => go("campaign")}>Create campaign</button></div>}
     </>
   );
 }
