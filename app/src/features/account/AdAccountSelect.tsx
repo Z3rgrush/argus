@@ -9,7 +9,7 @@ interface Props {
 /** Choose the ad account the campaign will run in, from a pre-loaded list. */
 export function AdAccountSelect({ accounts, value, onChange }: Props) {
   return (
-    <fieldset className="plain card stack" aria-label="Ad account">
+    <section className="card stack account-select" aria-label="Ad account">
       <h3>Choose your ad account</h3>
       {accounts.length === 0 && <p className="muted">No ad accounts are available yet.</p>}
       <div className="account-list" role="radiogroup" aria-label="Ad accounts">
@@ -20,6 +20,6 @@ export function AdAccountSelect({ accounts, value, onChange }: Props) {
           </label>
         ))}
       </div>
-    </fieldset>
+    </section>
   );
 }

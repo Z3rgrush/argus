@@ -20,8 +20,9 @@ button.title-card { cursor: pointer; }
 .reasons { display: grid; gap: .75rem; margin: 0; }
 .reasons dt { font-weight: 500; } .reasons dd { margin: 0; color: #5b6670; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
-.account-list { display: grid; gap: .5rem; }
-.account-option { display: flex; gap: .75rem; align-items: center; padding: .75rem; border: 1px solid #c9cacb; border-radius: 4px; background: #fff; cursor: pointer; }
+.account-select { padding: 1.5rem; }
+.account-list { display: grid; gap: .75rem; }
+.account-option { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; border: 1px solid #c9cacb; border-radius: 4px; background: #fff; cursor: pointer; }
 .account-option span { display: grid; gap: .1rem; }
 .account-option--selected { border-color: #ce0e2d; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 0; }
