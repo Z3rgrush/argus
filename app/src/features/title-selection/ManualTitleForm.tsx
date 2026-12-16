@@ -10,8 +10,7 @@ export function ManualTitleForm({ onSubmit, defaultImprint = "" }: { onSubmit: (
   const [errors, setErrors] = useState<Partial<Record<keyof typeof EMPTY, string>>>({});
   const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = () => {
     const next: typeof errors = {};
     const isbn = toIsbn13(v.isbn);
     if (!isbn) next.isbn = "Enter a valid 10 or 13 digit ISBN.";
@@ -31,14 +30,15 @@ export function ManualTitleForm({ onSubmit, defaultImprint = "" }: { onSubmit: (
   );
 
   return (
-    <form className="stack" onSubmit={submit} noValidate aria-label="Add a title by hand">
+    // Not a <form>: this sits inside the campaign form, and forms can't be nested.
+    <div className="stack" role="group" aria-label="Add a title by hand" onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); submit(); } }}>
       {field("isbn", "ISBN (10 or 13 digits)")}
       {field("title", "Title")}
       {field("author", "Author")}
       {field("imprint", "Imprint")}
       {field("genre", "Genre or category")}
       {field("pubDate", "Publication date", "date")}
-      <div className="actions"><button className="Button-uic Button-uic--outlined">Add title</button></div>
-    </form>
+      <div className="actions"><button type="button" className="Button-uic Button-uic--outlined" onClick={submit}>Add title</button></div>
+    </div>
   );
 }

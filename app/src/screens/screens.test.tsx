@@ -1,3 +1,4 @@
+import App from "../App";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PlannerScreen } from "./PlannerScreen";
@@ -147,5 +148,42 @@ describe("launch targeting preview", () => {
     expect(await screen.findAllByText("28–64")).toHaveLength(2);
     expect(screen.getAllByText("Oprah's Book Club (related)")).toHaveLength(2);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the flow", () => {
+  beforeEach(() => { window.location.hash = ""; });
+
+  it("shows Create campaign only once an account is chosen, and it opens step 2", async () => {
+    const u = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByRole("button", { name: "Create campaign" })).not.toBeInTheDocument();
+    await u.click(screen.getByLabelText(/Macmillan Meta ad account/));
+    await u.click(screen.getByRole("button", { name: "Create campaign" }));
+    expect(await screen.findByRole("heading", { name: "2. Campaign creation" })).toBeInTheDocument();
+  });
+
+  it("keeps later steps closed until the ones before them are done", async () => {
+    const u = userEvent.setup();
+    render(<App />);
+    const steps = screen.getByRole("navigation", { name: "Steps" });
+    expect(steps.querySelectorAll("a")).toHaveLength(2); // Account and Reporting
+    expect(screen.getByText("3. Planner")).toHaveAttribute("aria-disabled", "true");
+    window.location.hash = "launch"; // going straight to a closed step lands back on step 1
+    expect(await screen.findByRole("heading", { name: "1. Account" })).toBeInTheDocument();
+    await u.click(screen.getByLabelText(/Macmillan Meta ad account/));
+    expect(screen.getByRole("link", { name: "2. Campaign creation" })).toBeInTheDocument();
+    expect(screen.getByText("3. Planner")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("moves from the planner to launch with a button, blocked while the plan has problems", async () => {
+    const u = userEvent.setup();
+    render(<FlowProvider><PlannerScreen /></FlowProvider>);
+    const next = screen.getByRole("button", { name: "Continue to launch" });
+    expect(next).toBeEnabled();
+    const meta = screen.getByLabelText("Meta budget");
+    await u.clear(meta);
+    await u.type(meta, "7100");
+    expect(next).toBeDisabled();
   });
 });
