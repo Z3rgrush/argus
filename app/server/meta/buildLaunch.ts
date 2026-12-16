@@ -1,4 +1,5 @@
 import { planProblems, SPEND_TOLERANCE } from "../../src/features/planner/planRules.ts";
+import { PREFERENCES, creativeOptOuts } from "./preferences.ts";
 import { baseAudience, parseAudience, toMetaTargeting, type ResolvedAudience } from "./audience.ts";
 import type { MetaConfig, MetaLaunchRequest } from "./types.ts";
 
@@ -7,7 +8,7 @@ type Body = Record<string, unknown>;
 export interface BuiltAd {
   adSet: { name: string; body: Body };
   creative: { name: string; body: Body };
-  ad: { name: string };
+  ad: { name: string; extra: Body };
 }
 
 export interface BuiltLaunch {
@@ -47,27 +48,28 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
 
   const metaBudget = req.plan.allocations.find((a) => a.platform === "meta")!.budgetCents;
   const isSales = req.campaign.goal === "orders";
-  const link = withTracking(cfg.linkTemplate.replace("{isbn}", encodeURIComponent(req.campaign.isbn)), req.campaign.isbn);
+  const link = cfg.linkTemplate.replace("{isbn}", encodeURIComponent(req.campaign.isbn));
   const start = `${startDate}T00:00:00${cfg.utcOffset}`;
   const end = `${endDate}T23:59:59${cfg.utcOffset}`;
   const campaignName = `${req.campaign.title} | ${req.campaign.isbn} | ${startDate}`;
 
+  const cta = isSales ? PREFERENCES.sales.callToAction : "SHOP_NOW";
   const campaign = {
     name: campaignName,
     body: {
       name: campaignName,
-      objective: isSales ? "OUTCOME_SALES" : "OUTCOME_TRAFFIC",
+      objective: isSales ? PREFERENCES.sales.objective : "OUTCOME_TRAFFIC",
       status: cfg.createStatus,
       buying_type: "AUCTION",
       special_ad_categories: [],
-      // Ad set budgets are set one by one, not shared across the campaign.
-      is_adset_budget_sharing_enabled: false,
-      // Meta stops spending at this ceiling, so spend can't run past the approved budget +2%.
-      spend_cap: Math.round(metaBudget * (1 + SPEND_TOLERANCE)),
+      ...(isSales
+        // Sales: the budget sits on the campaign (Advantage+ campaign budget) and Meta shares it across the ad sets.
+        // Meta doesn't allow a spend cap alongside a campaign lifetime budget; the budget itself is the limit.
+        ? { bid_strategy: "LOWEST_COST_WITHOUT_CAP", lifetime_budget: metaBudget, start_time: start, stop_time: end }
+        // Click-outs: each ad set has its own budget, and Meta stops spending at the approved budget +2%.
+        : { is_adset_budget_sharing_enabled: false, spend_cap: Math.round(metaBudget * (1 + SPEND_TOLERANCE)) }),
     } as Body,
   };
-
-  for (const s of metaSets) for (const w of audiences[s.id]?.warnings ?? []) warnings.push(`${s.name}: ${w}`);
 
   const ads: BuiltAd[] = metaSets.map((s) => ({
     adSet: {
@@ -75,14 +77,13 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
       body: {
         name: s.name,
         status: cfg.createStatus,
-        lifetime_budget: s.budgetCents,
+        ...(isSales ? {} : { lifetime_budget: s.budgetCents, bid_strategy: "LOWEST_COST_WITHOUT_CAP" }),
         start_time: start,
         end_time: end,
         billing_event: "IMPRESSIONS",
-        optimization_goal: isSales ? "OFFSITE_CONVERSIONS" : "LINK_CLICKS",
-        bid_strategy: "LOWEST_COST_WITHOUT_CAP",
+        optimization_goal: isSales ? PREFERENCES.sales.optimizationGoal : "LINK_CLICKS",
         destination_type: "WEBSITE",
-        ...(isSales ? { promoted_object: { pixel_id: cfg.pixelId, custom_event_type: "PURCHASE" } } : {}),
+        ...(isSales ? { promoted_object: { pixel_id: cfg.pixelId, custom_event_type: "PURCHASE" }, attribution_spec: PREFERENCES.sales.attributionSpec } : {}),
         targeting: toMetaTargeting(audiences[s.id] ?? baseAudience(parseAudience(s.audience))),
       },
     },
@@ -90,6 +91,8 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
       name: `${s.name} creative`,
       body: {
         name: `${s.name} creative`,
+        url_tags: PREFERENCES.urlTags,
+        degrees_of_freedom_spec: creativeOptOuts(),
         object_story_spec: {
           page_id: cfg.pageId,
           ...(videoId
@@ -99,7 +102,7 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
                   message: s.creative.primaryText,
                   title: s.creative.headline,
                   ...(imageHash ? { image_hash: imageHash } : imageUrl ? { image_url: imageUrl } : {}),
-                  call_to_action: { type: "SHOP_NOW", value: { link } },
+                  call_to_action: { type: cta, value: { link } },
                 },
               }
             : {
@@ -108,23 +111,14 @@ export function buildLaunch(req: MetaLaunchRequest, cfg: MetaConfig, audiences: 
                   message: s.creative.primaryText,
                   name: s.creative.headline,
                   ...(imageHash ? { image_hash: imageHash } : imageUrl ? { picture: imageUrl } : {}),
-                  call_to_action: { type: "SHOP_NOW", value: { link } },
+                  call_to_action: { type: cta, value: { link } },
                 },
               }),
         },
       },
     },
-    ad: { name: `${s.name} ad` },
+    ad: { name: `${s.name} ad`, extra: isSales ? { tracking_specs: [{ "action.type": ["offsite_conversion"], fb_pixel: [cfg.pixelId] }] } : {} },
   }));
 
   return { campaign, ads, warnings, skipped };
-}
-
-/** Adds tags so the click shows up in analytics as coming from Meta. */
-function withTracking(url: string, isbn: string): string {
-  const u = new URL(url);
-  u.searchParams.set("utm_source", "meta");
-  u.searchParams.set("utm_medium", "paid_social");
-  u.searchParams.set("utm_campaign", isbn);
-  return u.toString();
 }

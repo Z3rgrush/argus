@@ -1,3 +1,5 @@
+import { PREFERENCES } from "./preferences.ts";
+
 /** What we can read straight out of an audience description, without asking Meta. */
 export interface ParsedAudience {
   ageMin?: number;
@@ -8,9 +10,8 @@ export interface ParsedAudience {
   terms: string[];
 }
 
-export const DEFAULT_AGE_MIN = 18;
-/** Meta's top age bracket is "65", which means 65 and over. */
-export const DEFAULT_AGE_MAX = 65;
+export const DEFAULT_AGE_MIN = PREFERENCES.defaultAgeMin;
+export const DEFAULT_AGE_MAX = PREFERENCES.defaultAgeMax;
 
 const DASH = "\\s*(?:-|–|—|to|through)\\s*";
 const clamp = (n: number) => Math.min(65, Math.max(13, n));
@@ -69,7 +70,7 @@ export interface ResolvedAudience {
 /** Turns a parsed audience into a resolved one with no interests. Meta lookups add to it. */
 export function baseAudience(p: ParsedAudience): ResolvedAudience {
   const notes: string[] = [];
-  if (p.ageMin === undefined && p.ageMax === undefined) notes.push(`No age range in the description, so ages ${DEFAULT_AGE_MIN} and up are used.`);
+  if (p.ageMin === undefined && p.ageMax === undefined) notes.push(`No age range in the description, so ages ${DEFAULT_AGE_MIN}–${DEFAULT_AGE_MAX} are used.`);
   return {
     ageMin: p.ageMin ?? DEFAULT_AGE_MIN,
     ageMax: p.ageMax ?? DEFAULT_AGE_MAX,
@@ -85,6 +86,7 @@ export function baseAudience(p: ParsedAudience): ResolvedAudience {
 export function toMetaTargeting(a: ResolvedAudience): Record<string, unknown> {
   return {
     geo_locations: { countries: ["US"] },
+    publisher_platforms: [...PREFERENCES.publisherPlatforms],
     age_min: a.ageMin,
     age_max: a.ageMax,
     ...(a.genders.length ? { genders: a.genders } : {}),

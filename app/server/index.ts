@@ -2,13 +2,16 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { readConfig } from "./config.ts";
 import { launchToMeta } from "./meta/launch.ts";
+import { fileCache } from "./meta/interestCache.ts";
 import { createResolver } from "./meta/interests.ts";
+import { cacheStatus } from "./meta/refreshInterests.ts";
 import { uploadToMeta } from "./meta/upload.ts";
 import type { MetaLaunchRequest } from "./meta/types.ts";
 
 if (existsSync("server/.env")) process.loadEnvFile("server/.env");
 const cfg = readConfig();
-const resolveAudience = createResolver(cfg);
+const interestCache = fileCache(cfg.cacheFile);
+const resolveAudience = createResolver(cfg, fetch, interestCache);
 const PORT = Number(process.env.PORT ?? 8787);
 
 function send(res: import("node:http").ServerResponse, status: number, body: unknown) {
@@ -33,6 +36,7 @@ createServer(async (req, res) => {
     // Says how the server is set up, never the secrets themselves.
     return send(res, 200, { mode: cfg.live ? "live" : "dry-run", createStatus: cfg.createStatus, pageConfigured: cfg.pageId !== "" });
   }
+  if (req.method === "GET" && req.url === "/api/meta/interests/status") return send(res, 200, cacheStatus(interestCache));
   if (req.method === "POST" && req.url === "/api/meta/upload") {
     // The file itself is the request body. Which account and what it's called travel in headers.
     const bytes = await readBody(req, 30 * 1024 * 1024);

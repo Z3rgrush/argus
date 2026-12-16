@@ -8,7 +8,7 @@ import { launchToMeta } from "./launch";
 import type { MetaConfig, MetaLaunchRequest } from "./types";
 
 const offline = async (a: string) => baseAudience(parseAudience(a));
-const cfg: MetaConfig = { ...readConfig({}), pageId: "123", accessToken: "SECRET", live: true };
+const cfg: MetaConfig = { ...readConfig({ META_UTC_OFFSET: "-08:00" }), pageId: "123", accessToken: "SECRET", live: true };
 const req: MetaLaunchRequest = {
   accountId: "act_0000000001",
   campaign: { isbn: "9781250000014", title: "The Last Lighthouse Keeper", goal: "clickouts", startDate: "2027-02-09", endDate: "2027-03-09", imageUrl: "https://example.com/cover.jpg" },
@@ -24,7 +24,7 @@ function fakeClient() {
 describe("buildLaunch", () => {
   it("builds a paused campaign with a spend cap of the Meta budget +2%, and one ad per Meta ad set", () => {
     const b = buildLaunch(req, cfg);
-    expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_TRAFFIC", status: "PAUSED", spend_cap: 714_000 });
+    expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_TRAFFIC", status: "PAUSED", spend_cap: 714_000, is_adset_budget_sharing_enabled: false });
     expect(b.ads).toHaveLength(2);
     expect(b.ads[0].adSet.body).toMatchObject({ lifetime_budget: 400_000, optimization_goal: "LINK_CLICKS", status: "PAUSED" });
     expect(b.skipped).toEqual(["google (not sent: Meta only for now)", "tiktok (not sent: Meta only for now)"]);
@@ -33,10 +33,39 @@ describe("buildLaunch", () => {
     const set = buildLaunch(req, cfg).ads[0].adSet.body.targeting as any;
     expect(set).toMatchObject({ age_min: 28, age_max: 64, targeting_automation: { advantage_audience: 0 } });
   });
-  it("tags the link so clicks are traceable", () => {
-    const link = (buildLaunch(req, cfg).ads[0].creative.body as any).object_story_spec.link_data.link as string;
-    expect(link).toContain("us.macmillan.com/books/9781250000014");
-    expect(link).toContain("utm_source=meta");
+  it("links to the book and tags clicks with Meta's own placeholders", () => {
+    const body = buildLaunch(req, cfg).ads[0].creative.body as any;
+    expect(body.object_story_spec.link_data.link).toBe("https://us.macmillan.com/books/9781250000014");
+    expect(body.url_tags).toBe("utm_source=Meta&utm_medium={{placement}}&utm_campaign={{adset.id}}&utm_content={{ad.id}}");
+  });
+  it("only places ads on Facebook, Instagram and Threads, never Audience Network", () => {
+    for (const a of buildLaunch(req, cfg).ads) {
+      const t = a.adSet.body.targeting as any;
+      expect(t.publisher_platforms).toEqual(["facebook", "instagram", "threads"]);
+      expect(t.publisher_platforms).not.toContain("audience_network");
+    }
+  });
+  it("turns off Meta's automatic creative changes", () => {
+    const spec = (buildLaunch(req, cfg).ads[0].creative.body as any).degrees_of_freedom_spec.creative_features_spec;
+    expect(Object.keys(spec).length).toBeGreaterThan(5);
+    expect(Object.values(spec).every((v: any) => v.enroll_status === "OPT_OUT")).toBe(true);
+    expect(spec).not.toHaveProperty("standard_enhancements");
+  });
+  it("uses ages 18-60 when the audience gives none", () => {
+    const t = buildLaunch({ ...req, plan: { ...req.plan, adSets: [{ ...req.plan.adSets[0], audience: "book clubs" }, req.plan.adSets[1]] } }, cfg).ads[0].adSet.body.targeting as any;
+    expect([t.age_min, t.age_max]).toEqual([18, 60]);
+  });
+  it("builds a Sales campaign the way the Ads Manager preferences say", () => {
+    const b = buildLaunch({ ...req, campaign: { ...req.campaign, goal: "orders" } }, { ...cfg, pixelId: "999" });
+    expect(b.campaign.body).toMatchObject({ objective: "OUTCOME_SALES", status: "PAUSED", bid_strategy: "LOWEST_COST_WITHOUT_CAP", lifetime_budget: 700_000, stop_time: "2027-03-09T23:59:59-08:00" });
+    expect(b.campaign.body).not.toHaveProperty("is_adset_budget_sharing_enabled");
+    expect(b.campaign.body).not.toHaveProperty("spend_cap"); // Meta refuses a spend cap next to a campaign budget
+    const set = b.ads[0].adSet.body;
+    expect(set).toMatchObject({ optimization_goal: "VALUE", promoted_object: { pixel_id: "999", custom_event_type: "PURCHASE" }, attribution_spec: [{ event_type: "CLICK_THROUGH", window_days: 7 }, { event_type: "VIEW_THROUGH", window_days: 1 }] });
+    expect(set).not.toHaveProperty("lifetime_budget");
+    expect(set).not.toHaveProperty("bid_strategy");
+    expect((b.ads[0].creative.body as any).object_story_spec.link_data.call_to_action.type).toBe("ORDER_NOW");
+    expect(b.ads[0].ad.extra).toEqual({ tracking_specs: [{ "action.type": ["offsite_conversion"], fb_pixel: ["999"] }] });
   });
   it("refuses plans that don't add up, bad accounts, bad dates and over-limit budgets", () => {
     expect(() => buildLaunch({ ...req, accountId: "nope" }, cfg)).toThrow("valid ad account");

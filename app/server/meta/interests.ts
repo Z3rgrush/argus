@@ -1,4 +1,5 @@
 import { baseAudience, parseAudience, type ResolvedAudience } from "./audience.ts";
+import { DAY, memoryCache, type InterestCache } from "./interestCache.ts";
 import type { MetaConfig } from "./types.ts";
 
 export type AudienceResolver = (audience: string) => Promise<ResolvedAudience>;
@@ -28,10 +29,20 @@ const MAX_INTERESTS = 10;
  * (for "book clubs", things like Oprah's Book Club). Without a token it still reads ages and gender, but finds no interests.
  * Searching only reads from Meta. Results are remembered for 10 minutes so a preview and the launch agree.
  */
-export function createResolver(cfg: Pick<MetaConfig, "accessToken" | "apiVersion">, fetchImpl: typeof fetch = fetch): AudienceResolver {
+export function createResolver(cfg: Pick<MetaConfig, "accessToken" | "apiVersion">, fetchImpl: typeof fetch = fetch, interestCache: InterestCache = memoryCache()): AudienceResolver {
   const cache = new Map<string, { at: number; value: ResolvedAudience }>();
 
+  /** Asks Meta, unless we already asked recently. Search results keep for 7 days, validity checks for 1 (retired interests matter most). */
   async function search(params: Record<string, string>): Promise<SearchHit[]> {
+    const key = "search|" + JSON.stringify(Object.entries(params).sort());
+    const remembered = interestCache.get<SearchHit[]>(key, params.type === "adinterestvalid" ? DAY : 7 * DAY);
+    if (remembered) return remembered;
+    const hits = await ask(params);
+    interestCache.set(key, hits);
+    return hits;
+  }
+
+  async function ask(params: Record<string, string>): Promise<SearchHit[]> {
     const u = new URL(`https://graph.facebook.com/${cfg.apiVersion}/search`);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
     u.searchParams.set("access_token", cfg.accessToken);

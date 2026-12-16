@@ -37,6 +37,8 @@ export interface MetaConfig {
   utcOffset: string;
   /** Hard ceiling, in cents, on the total this server will send in one launch. */
   maxBudgetCents: number;
+  /** Where remembered Meta interest lookups are saved. */
+  cacheFile: string;
   /** If set, only these ad accounts can be launched into. */
   allowedAccounts: string[];
 }

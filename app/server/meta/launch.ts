@@ -39,7 +39,7 @@ export async function launchToMeta(req: MetaLaunchRequest, cfg: MetaConfig, clie
       created.push({ type: "adset", name: a.adSet.name, id: set.id });
       const cr = await api.post(`${acct}/adcreatives`, a.creative.body);
       created.push({ type: "creative", name: a.creative.name, id: cr.id });
-      const ad = await api.post(`${acct}/ads`, { name: a.ad.name, adset_id: set.id, creative: { creative_id: cr.id }, status: cfg.createStatus });
+      const ad = await api.post(`${acct}/ads`, { name: a.ad.name, adset_id: set.id, creative: { creative_id: cr.id }, status: cfg.createStatus, ...a.ad.extra });
       created.push({ type: "ad", name: a.ad.name, id: ad.id });
     }
   } catch (e) {
