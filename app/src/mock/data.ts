@@ -33,7 +33,7 @@ export const SAMPLE_PLAN: Plan = {
   ],
   adSets: [
     { id: "as1", name: "Readers of literary fiction", platform: "meta", audience: "Ages 28–64, interested in literary fiction and book clubs", budgetCents: 400_000, reason: "The core audience for the genre.", creative: { headline: "A lighthouse. A secret. A choice.", primaryText: `${lh.title.replace("[Sample] ", "")}, the new novel from ${lh.author}. Pre-order today.` } },
-    { id: "as2", name: "Fans of comp titles", platform: "meta", audience: "Followers of The Salt Path and Lessons in Chemistry", budgetCents: 300_000, reason: "Readers of similar books are the likeliest to buy.", creative: { headline: "For readers who loved The Salt Path", primaryText: "A quiet, gripping novel of the sea. Pre-order now." } },
+    { id: "as2", name: "Fans of comp titles", platform: "meta", audience: "Ages 25–54, interested in fiction books and book clubs", budgetCents: 300_000, reason: "Readers of similar books are the likeliest to buy.", creative: { headline: "For readers who loved The Salt Path", primaryText: "A quiet, gripping novel of the sea. Pre-order now." } },
   ],
   reasons: [
     { topic: "Platform mix", text: "Meta gets 70% because it is the only connected platform and the genre skews to its audience." },
