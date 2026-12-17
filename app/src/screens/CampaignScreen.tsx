@@ -2,7 +2,6 @@ import { CampaignCreateForm } from "../features/campaign-creation/CampaignCreate
 import type { NewCampaignInput } from "../types";
 import { go, useFlow } from "../flow";
 import { uploadAsset } from "../lib/launchApi";
-import { SAMPLE_TITLES } from "../mock/data";
 
 export function CampaignScreen() {
   const { setCampaign, setDrafted, accountId } = useFlow();
@@ -14,12 +13,11 @@ export function CampaignScreen() {
       : { state: "error" as const, message: r.error ?? "The upload failed." };
   };
   const submit = (input: NewCampaignInput) => {
-    const t = SAMPLE_TITLES.find((x) => x.isbn === input.isbn);
     // The first uploaded image and video are the ones the ads use.
     const image = input.assets.find((a) => a.kind === "image" && a.upload?.state === "done");
     const video = input.assets.find((a) => a.kind === "video" && a.upload?.state === "done");
     setCampaign({
-      isbn: input.isbn, title: t ? t.title.replace("[Sample] ", "") : `ISBN ${input.isbn}`, goal: input.goal, startDate: input.startDate, endDate: input.endDate,
+      isbn: input.isbn, title: input.title.replace("[Sample] ", ""), goal: input.goal, startDate: input.startDate, endDate: input.endDate,
       imageHash: image?.upload?.remoteId, imageUrl: image?.upload?.url, videoId: video?.upload?.remoteId,
     });
     setDrafted(true);

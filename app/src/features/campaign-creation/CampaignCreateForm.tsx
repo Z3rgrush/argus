@@ -4,7 +4,7 @@ import { dollarsToCents, money } from "../../lib/format";
 import { IsbnSearch } from "../title-selection/IsbnSearch";
 import { TitleCard } from "../title-selection/TitleCard";
 import { ManualTitleForm } from "../title-selection/ManualTitleForm";
-import { searchTitles } from "../../mock/data";
+import { searchTitles } from "../../lib/titleCatalog";
 import { AssetUploader } from "./AssetUploader";
 import { CampaignBrief } from "./CampaignBrief";
 
@@ -45,7 +45,7 @@ export function CampaignCreateForm({ search = searchTitles, onSubmit, uploadAsse
     setErrors(errs);
     if (errs.length || !title || cents === null) return;
     onSubmit({
-      isbn: title.isbn, description: brief.description.trim(), audience: brief.audience.trim(),
+      isbn: title.isbn, title: title.title, description: brief.description.trim(), audience: brief.audience.trim(),
       budgetCents: cents, goal, startDate: start, endDate: end, assets: [...brief.brief, ...creative],
     });
   };
@@ -53,7 +53,7 @@ export function CampaignCreateForm({ search = searchTitles, onSubmit, uploadAsse
   return (
     <form className="stack" onSubmit={submit} noValidate aria-label="Create a campaign">
       <div className="card stack">
-        <h3>1. The book</h3>
+        <h3>1. Select a title</h3>
         {title ? (
           <>
             <TitleCard title={title} />

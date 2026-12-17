@@ -5,7 +5,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   base: "./",
   plugins: [react()],
-  server: { port: 3000, proxy: { "/api": "http://127.0.0.1:8787" } },
+  // fs.allow lets the app read the title list in ../data.
+  server: { port: 3000, proxy: { "/api": "http://127.0.0.1:8787" }, fs: { allow: [".."] } },
   test: {
     globals: true,
     environment: "jsdom",

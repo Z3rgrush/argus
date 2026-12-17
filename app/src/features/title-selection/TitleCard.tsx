@@ -13,9 +13,9 @@ export function TitleCard({ title, onSelect, selected }: Props) {
     <>
       <div className="cover" aria-hidden="true">{title.coverUrl ? <img src={title.coverUrl} alt="" /> : <span>{title.title.replace("[Sample] ", "").charAt(0)}</span>}</div>
       <div className="title-card-body">
-        <strong>{title.title}</strong>
+        <strong>{title.title}{title.subtitle ? `: ${title.subtitle}` : ""}</strong>
         <span>{title.author} · {title.imprint}</span>
-        <small className="muted">{title.genre} · Publishes {shortDate(title.pubDate)}</small>
+        <small className="muted">{[title.format, title.genre].filter(Boolean).join(" · ")} · Publishes {shortDate(title.pubDate)}</small>
         <small className="muted">ISBN {title.isbn}</small>
         {title.comps && title.comps.length > 0 && <small className="muted">Comps: {title.comps.join(", ")}</small>}
         {title.source !== "feed" && <span className="Chip-uic">{title.source === "sample" ? "Sample title" : "Added by hand"}</span>}

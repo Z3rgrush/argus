@@ -6,9 +6,13 @@ export type CampaignStatus = "draft" | "approved" | "scheduled" | "live" | "comp
 export interface TitleInfo {
   isbn: string;
   title: string;
+  /** e.g. "A Novel" */
+  subtitle?: string;
   author: string;
   imprint: string;
   genre: string;
+  /** e.g. "Hardcover", "Trade Paperback" */
+  format?: string;
   /** "YYYY-MM-DD" */
   pubDate: string;
   /** Optional extras (not needed this sprint). */
@@ -29,6 +33,8 @@ export interface AssetMeta {
 
 export interface NewCampaignInput {
   isbn: string;
+  /** The book's title as shown to the user. */
+  title: string;
   description: string;
   audience: string;
   /** Money is always in cents. */

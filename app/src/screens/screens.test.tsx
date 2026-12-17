@@ -87,8 +87,9 @@ describe("campaign creation", () => {
   it("finds a title by search and shows its details", async () => {
     const u = userEvent.setup();
     render(<FlowProvider><CampaignScreen /></FlowProvider>);
-    await u.type(screen.getByLabelText(/Search by ISBN/), "Lighthouse");
-    await u.click(await screen.findByText(/The Last Lighthouse Keeper/));
+    await u.type(screen.getByLabelText(/Search by ISBN/), "Speak to Me");
+    // The same book can appear once per format (hardcover, paperback, ...).
+    await u.click((await screen.findAllByText(/Speak to Me of Home/))[0]);
     expect(screen.getByRole("button", { name: "Change title" })).toBeInTheDocument();
   });
   it("flags a bad ISBN", async () => {
